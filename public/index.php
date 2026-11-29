@@ -1,32 +1,53 @@
 <?php
 declare(strict_types=1);
 
-use Core\Application;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Session\Session;
-use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
+use Core\App;
+use Core\Router;
 
-$container = require dirname(__DIR__) . '/bootstrap/app.php';
+$config = require dirname(__DIR__) . '/bootstrap.php';
 
-$app = $container->get(Application::class);
+session_name('UCCSESSID');
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
 
-$request = Request::createFromGlobals();
+session_set_cookie_params([
+    'path' => '/',
+    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'httponly' => true,
+    'samesite' => 'Lax'
+]);
 
-$request->setSessionFactory(static fn () => new Session(
-    new NativeSessionStorage([
-        'name' => 'UCCSESSID',
-        'cookie_secure' => $request->isSecure(),
-        'cookie_httponly' => true,
-        'cookie_samesite' => 'Lax',
-        'use_strict_mode' => true,
-    ])
-));
+$app = new App($config);
+$router = new Router();
 
-$response = $app->handle($request);
+$method = $_SERVER['REQUEST_METHOD'];
+$uri = $_SERVER['REQUEST_URI'];
 
-if ($request->attributes->get('no_store') === true)  {
-    $response->headers->addCacheControlDirective('no-store');
+try {
+    $registerWebRoutes = require BASE_PATH . '/routes/web.php';
+    $registerApiRoutes = require BASE_PATH . '/routes/api.php';
+
+    $registerWebRoutes($router);
+    $registerApiRoutes($router);
+
+    $response = $router->dispatch($method, $uri, $app);
+} catch (Throwable $e) {
+    $app->helper->errorLog($e);
+
+    $payload = $app->helper->payload(
+        status: 500,
+        message: 'Something went wrong. Please try again later.',
+        title: 'Internal Server Error'
+    );
+
+    $path = explode('?', $uri, 2)[0];
+    $response = $app->error($path, $payload);
 }
 
-$response->prepare($request);
-$response->send();
+http_response_code($response['status']);
+
+foreach ($response['headers'] as $name => $value) {
+    header($name . ': ' . $value);
+}
+
+echo $response['body'];

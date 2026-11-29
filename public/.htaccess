@@ -1,9 +1,8 @@
 RewriteEngine On
 
-RewriteRule ^index\.php$ - [END]
-
+# Serve any existing file under public/assets/ directly
 RewriteCond %{REQUEST_FILENAME} -f
-RewriteCond %{REQUEST_FILENAME} !\.php$ [NC]
-RewriteRule ^ - [END]
+RewriteRule ^assets/ - [END]
 
+# Send everything else to the PHP router
 RewriteRule ^ index.php [END]

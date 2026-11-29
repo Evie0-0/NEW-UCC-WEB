@@ -1,21 +1,29 @@
 <?php
 declare(strict_types=1);
 
+use Controllers\PostController;
 use Controllers\UserController;
-use Middleware\CsrfProtectionMiddleware;
-use Symfony\Component\Routing\Route;
-use Symfony\Component\Routing\RouteCollection;
+use Core\Router;
+use Middleware\CheckMaintenance;
+use Middleware\RequireAdminAccess;
+use Middleware\RequireLogin;
+use Middleware\VerifyCsrf;
 
-$routes = new RouteCollection();
+return static function (Router $router): void {
+    $router->group([CheckMaintenance::class], static function (Router $router): void {
+        $router->get('/api/posts/filter', [PostController::class, 'filter'])
+            ->middleware(RequireLogin::class);
 
-$routes->add('api.user.login', new Route(
-    '/user/login',
-    [
-        '_controller' => [UserController::class => 'login'],
-        '_middlewares' => [CsrfProtectionMiddleware::class],
-        'no_store' => true
-    ],
-    methods: ['POST']
-));
+        $router->group([VerifyCsrf::class], static function (Router $router): void {
+            $router->post('/api/user/login', [UserController::class, 'login']);
 
-return $routes;
+            $router->group([RequireLogin::class], static function (Router $router): void {
+                $router->post('/api/users/logout', [UserController::class, 'logout']);
+
+                $router->group([RequireAdminAccess::class], static function (Router $router): void {
+
+                });
+            });
+        });
+    });
+};

@@ -14,7 +14,8 @@ final class Database {
     public function __construct(private readonly array $config) {}
 
     public function connect(): PDO {
-        if ($this->conn !== null) {
+        if ($this->conn !== null)
+        {
             return $this->conn;
         }
 

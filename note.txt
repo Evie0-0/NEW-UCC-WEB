@@ -1,0 +1,9 @@
+routes:
+/admin/ - dashboard (will show login if not login)
+/admin/login - login
+/admin/logout - logout
+/admin/post/ - post filter (not done)
+/admin/post/create - post create (not done)
+
+Do:
+Frontend for the header, sidebar, login, logout, dialogs (can be seen in helper.js)

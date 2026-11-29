@@ -2,78 +2,28 @@
 declare(strict_types=1);
 
 use Controllers\PageController;
-use Middleware\AuthenticationMiddleware;
-use Middleware\AuthorizationMiddleware;
-use Symfony\Component\Routing\Route;
-use Symfony\Component\Routing\RouteCollection;
+use Core\Router;
+use Middleware\CheckMaintenance;
+use Middleware\RedirectAuthenticated;
+use Middleware\RequireAdminAccess;
+use Middleware\RequireLogin;
+use Middleware\ShowLoginToGuests;
 
-$routes = new RouteCollection();
+return static function (Router $router): void {
+    $router->group([CheckMaintenance::class], static function (Router $router): void {
+        $router->get('/admin/', [PageController::class, 'adminDashboard'])
+            ->middleware(ShowLoginToGuests::class, RequireAdminAccess::class);
 
-$routes->add('admin.login', new Route(
-    '/admin/login',
-    [
-        '_controller' => [PageController::class => 'adminLogin'],
-        'view' => 'admin/login',
-        '_middlewares' => [AuthenticationMiddleware::class],
-        '_security' => [
-            'redirect_authenticated' => '/admin/',
-            'include_csrf_token' => true
-        ],
-        '_data' => [
-            'site' => [
-                'page_title' => 'Login'
-            ],
-            'files' => [
-                'js' => 'js/login.js'
-            ],
-        ],
-        'no_store' => true,
-        'include_user_info' => true
-    ],
-    methods: ['GET']
-));
+        $router->get('/admin/login', [PageController::class, 'adminLogin'])
+            ->middleware(RedirectAuthenticated::class);
 
-$routes->add('admin.dashboard', new Route(
-    '/admin/',
-    [
-        '_controller' => [PageController::class => 'adminDashboard'],
-        'view' => 'admin/dashboard',
-        '_middlewares' => [AuthenticationMiddleware::class, AuthorizationMiddleware::class],
-        '_security' => [
-            'allowed_roles' => ['admin', 'superadmin']
-        ],
-        '_data' => [
-            'site' => [
-                'page_title' => 'Dashboard'
-            ],
-        ],
-        'no_store' => true,
-        'include_user_info' => true
-    ],
-    methods: ['GET']
-));
+        $router->group([RequireLogin::class], static function (Router $router): void {
+            $router->get('/admin/logout', [PageController::class, 'adminLogout']);
+            $router->get('/admin/post/', [PageController::class, 'adminPostFilter']);
+            $router->get('/admin/post/create', [PageController::class, 'adminPostCreate']);
 
-$routes->add('admin.post', new Route(
- '/admin/post',
- [
-     '_controller' => [ PageController::class => 'adminPost' ],
-     'view' => 'admin/post/index',
-     '_middlewares' => [ AuthenticationMiddleware::class, AuthorizationMiddleware::class ],
-     '_security' => [
-         'allowed_roles' => ['admin', 'superadmin']
-     ],
-     '_data' => [
-         'site' => [
-             'page_title' => 'Post'
-         ],
-         'files' => [
-             'js' => 'js/post.js'
-         ]
-     ],
-     'no_store' => true,
-     'include_user_info' => true
- ],
- methods: ['GET']
-));
-
-return $routes;
+            $router->group([RequireAdminAccess::class], static function (Router $router): void {
+            });
+        });
+    });
+};

@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+
+namespace Middleware;
+
+use Closure;
+use Core\App;
+use Core\MiddlewareInterface;
+
+final class RequireAdminAccess implements MiddlewareInterface {
+    public function handle(App $app, Closure $next): array {
+        $role = $_SESSION['user']['role'] ?? null;
+
+        if (in_array($role, ['admin', 'superadmin'], true)) {
+            return $next();
+        }
+
+        $payload = $app->helper->payload(
+            status: 403,
+            message: 'Your account does not have permission to access this page.',
+            title: 'Access Denied',
+            additional: ['hint' => 'If you need access, contact your administrator.']
+        );
+
+        $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
+
+        return $app->error($path, $payload);
+    }
+}

@@ -3,56 +3,90 @@ declare(strict_types=1);
 
 namespace Controllers;
 
-use Core\ViewRenderer;
-use LogicException;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Core\App;
 
 final class PageController {
-    public function __construct(
-        private readonly ViewRenderer $view
-    ) {}
+    public function adminLogin(App $app): array {
+        $token = $_SESSION['csrf_token'] ?? null;
 
-    public function adminLogin(Request $request): Response {
-        return $this->showPage($request);
-    }
-
-    public function adminDashboard(Request $request): Response {
-        return $this->showPage($request);
-    }
-
-    public function adminPost(Request $request): Response {
-        return $this->showPage($request);
-    }
-
-    private function showPage(Request $request): Response {
-        $view = $request->attributes->get('view');
-
-        if (!is_string($view) || $view === '') {
-            throw new LogicException('The page route must define a view.');
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $_SESSION['csrf_token'] = $token;
         }
 
-        $data = $request->attributes->all('_data');
-        $data['csrf_token'] ??= '';
+        return $app->page('admin/user/login', $app->helper->payload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Login'],
+                'files' => [
+                    'js' => ['admin/js/user/login.js']
+                ],
+                'csrf_token' => $token
+            ]
+        ));
+    }
 
-        if (($request->attributes->all('_security')['include_csrf_token'] ?? false) === true) {
-            $session = $request->getSession();
-            $token = $session->get('csrf_token');
+    public function adminLogout(App $app): array {
+        $token = $_SESSION['csrf_token'] ?? null;
 
-            if (!is_string($token) || $token === '') {
-                $token = bin2hex(random_bytes(32));
-                $session->set('csrf_token', $token);
-            }
-
-            $data['csrf_token'] = $token;
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $_SESSION['csrf_token'] = $token;
         }
 
-        $data['user'] ??= [];
+        return $app->page('admin/user/logout', $app->helper->payload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Log Out'],
+                'files' => [
+                    'js' => ['admin/js/user/logout.js']
+                ],
+                'csrf_token' => $token
+            ]
+        ));
+    }
 
-        if ($request->attributes->get('include_user_info') === true && $request->hasPreviousSession()) {
-            $data['user'] = $request->getSession()->get('user', []);
-        }
+    public function adminDashboard(App $app): array {
+        return $app->page('admin/dashboard', $app->helper->payload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Dashboard'],
+                'user' => $_SESSION['user']
+            ]
+        ));
+    }
 
-        return new Response($this->view->render($view, $data));
+    public function adminPostFilter(App $app): array {
+        return $app->page('admin/post/index', $app->helper->payload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Post'],
+                'user' => $_SESSION['user']
+            ]
+        ));
+    }
+
+    public function adminPostCreate(App $app): array {
+        return $app->page('admin/post/create', $app->helper->payload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Create Post'],
+                'files' => [
+                    'css' => ['admin/quill/quill.snow.css'],
+                    'js' => ['admin/js/post/create.js']
+                ],
+                'user' => $_SESSION['user']
+            ]
+        ));
     }
 }

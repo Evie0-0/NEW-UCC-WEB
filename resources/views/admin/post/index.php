@@ -11,40 +11,48 @@ declare(strict_types=1);
 
     <main>
         <form id="form" method="get">
-            <label for="query">Search</label>
-            <input type="search" id="query" name="q">
+            <div>
+                <label for="query">Search</label>
+                <input type="search" name="q">
+            </div>
 
-            <label for="status">Status</label>
-            <select id="status" name="status">
-                <option value="">All statuses</option>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-                <option value="scheduled">Scheduled</option>
-                <option value="expired">Expired</option>
-            </select>
+            <div>
+                <label for="status">Status</label>
+                <select name="status">
+                    <option value="all" selected>All statuses</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
 
-            <label for="sort">Sort by</label>
-            <select id="sort" name="sort">
-                <option value="created_desc">Created (newest first)</option>
-                <option value="created_asc">Created (oldest first)</option>
-                <option value="title_asc">Title (A-Z)</option>
-                <option value="title_desc">Title (Z-A)</option>
-                <option value="published_desc">Published (newst first)</option>
-                <option value="published_asc">Published (oldest first)</option>
-                <option value="expires_asc">Expiration (earlier first)</option>
-                <option value="expires_desc">Expiration (latest first)</option>
-            </select>
+            <div>
+                <label for="sort">Sort by</label>
+                <select name="sort">
+                    <option value="created_desc" selected>Created (newest first)</option>
+                    <option value="created_asc">Created (oldest first)</option>
+                    <option value="title_asc">Title (A-Z)</option>
+                    <option value="title_desc">Title (Z-A)</option>
+                    <option value="published_desc">Published (newest first)</option>
+                    <option value="published_asc">Published (oldest first)</option>
+                    <option value="expires_asc">Expiration (earlier first)</option>
+                    <option value="expires_desc">Expiration (latest first)</option>
+                </select>
+            </div>
 
-            <label for="from">From</label>
-            <input type="date" id="from" name="from">
+            <div>
+                <label for="from">From</label>
+                <input type="date" name="from">
 
-            <label for="to">To</label>
-            <input type="date" id="to" name="to">
+                <label for="to">To</label>
+                <input type="date" name="to">
+            </div>
 
-            <button type="submit" name="search_btn">Search</button>
+            <button type="submit">Search</button>
         </form>
 
-        <div id="results"></div>
+        <button type="button" id="create_btn">Create Post</button>
     </main>
 </body>
 </html>

@@ -11,26 +11,23 @@ use Throwable;
 final class ViewRenderer {
     public function __construct(
         private readonly string $basePath,
-        private readonly array $siteConfig,
         private readonly Helper $helper
     ) {}
 
-    public function render(string $view, array $responseData = []): string {
-        $responseData['site'] = array_replace($this->siteConfig, $responseData['site'] ?? []);
-
-        return $this->getContent($view, $responseData);
+    public function render(string $view, array $payload): string {
+        return $this->getContent($view, $payload);
     }
 
-    public function partial(string $type, string $view, array $responseData = []): string {
-        return $this->getContent($type . '/partials/' . $view, $responseData);
+    public function partial(string $type, string $view, array $payload): string {
+        return $this->getContent($type . '/partials/' . $view, $payload);
     }
 
-    public function asset(string $type, string $path): string {
-        return '/assets/' . $type . '/' . $path;
+    public function asset(string $path): string {
+        return '/assets/' . ltrim($path, '/');
     }
 
     // Changed responsedata into data for easy access for pages
-    private function getContent(string $view, array $responseData): string {
+    private function getContent(string $view, array $data): string {
         if (!preg_match('~\A[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\z~D', $view)) {
             throw new InvalidArgumentException("Invalid view: {$view}.");
         }
@@ -48,9 +45,6 @@ final class ViewRenderer {
         }
 
         try {
-            // Name of data used in html pages
-            $data = $responseData;
-
             require $file;
 
             if (ob_get_level() !== $bufferLevel + 1) {

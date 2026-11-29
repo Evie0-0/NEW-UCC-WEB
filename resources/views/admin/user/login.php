@@ -7,7 +7,7 @@ declare(strict_types=1);
 <?= $this->partial('admin', 'head', $data) ?>
 <body>
     <main>
-        <h1>Sign In</h1>
+        <h1>Login</h1>
 
         <form id="form" method="post">
             <input type="hidden" name="csrf_token" value="<?= $this->helper->escape($data['csrf_token']) ?>">

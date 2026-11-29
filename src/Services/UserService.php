@@ -7,63 +7,50 @@ use Helpers\Helper;
 use PDO;
 use Repositories\UserRepository;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Throwable;
 
 final class UserService {
     public function __construct(
         private readonly UserRepository $repository,
-        private readonly AuditLogService $auditLogService,
+        private readonly AuditLogService $auditLog,
         private readonly PDO $connection,
         private readonly Helper $helper
     ) {}
 
-    public function authenticate(string $username, string $password, SessionInterface $session): array {
-        $username = trim($username);
+    public function authenticate(string $username, string $password): array {
+        $user = $this->repository->getItemByUsername($username);
 
-        if ($username === '' || $password === '') {
-            return $this->helper->responseData(
-                status: Response::HTTP_UNPROCESSABLE_ENTITY,
-                message: 'Username or password cannot be empty.',
-                title: 'Missing Login Details'
-            );
-        }
-
-        $fetchedUser = $this->repository->getItemByUsername($username);
-
-        if ($fetchedUser === false || !password_verify($password, $fetchedUser['password'])) {
-            return $this->helper->responseData(
-                status: Response::HTTP_NOT_FOUND,
+        if ($user === false || !password_verify($password, $user['password'])) {
+            return $this->helper->payload(
+                status: 404,
                 message: 'Invalid username or password.',
                 title: 'Login Failed',
-                additional:  [
-                    'redo_password' => true,
-                ]
+                additional: ['redo_password' => true]
             );
         }
 
-        $session->start();
-
-        if (!$session->migrate(true)) {
+        if (!session_regenerate_id(true)) {
             throw new RuntimeException('Failed to regenerate the session ID.');
         }
 
-        $session->set('user', [
-            'id' => $fetchedUser['id'],
-            'username' => $fetchedUser['username'],
-            'role' => $fetchedUser['role'],
-        ]);
-        $session->save();
+        $userId = (int) $user['id'];
 
-        $userId = $fetchedUser['id'];
+        $_SESSION['user'] = [
+            'id' => $userId,
+            'username' => $user['username'],
+            'role' => $user['role']
+        ];
+
+        if (!session_write_close()) {
+            throw new RuntimeException('Failed to save the login session.');
+        }
 
         $this->connection->beginTransaction();
 
         try {
             $this->repository->updateLastLoggedIn($userId);
 
-            $this->auditLogService->record(
+            $this->auditLog->record(
                 action: 'Login',
                 description: 'User logged in.',
                 entityType: 'User',
@@ -80,13 +67,47 @@ final class UserService {
             throw $e;
         }
 
-        return $this->helper->responseData(
-            status: Response::HTTP_OK,
-            message: 'You`re now logged in.',
+        return $this->helper->payload(
+            status: 200,
+            message: 'You are now logged in.',
             title: 'Logged In Successfully',
-            additional: [
-                'redirect' => '/admin/',
-            ]
+            additional: ['redirect' => '/admin/']
+        );
+    }
+
+    public function logout(): array {
+        $userId = $_SESSION['user']['id'] ?? null;
+
+        $cookie = session_get_cookie_params();
+
+        if (!session_destroy()) {
+            throw new RuntimeException('Failed to end the session.');
+        }
+
+        $_SESSION = [];
+
+        setcookie(session_name(), '', [
+            'expires' => time() - 3600,
+            'path' => $cookie['path'],
+            'domain' => $cookie['domain'],
+            'secure' => $cookie['secure'],
+            'httponly' => $cookie['httponly'],
+            'samesite' => $cookie['samesite']
+        ]);
+
+        $this->auditLog->record(
+            action: 'Logout',
+            description: 'User logged out.',
+            entityType: 'User',
+            entityId: $userId,
+            actorUserId: $userId
+        );
+
+        return $this->helper->payload(
+            status: 200,
+            message: 'You have been logged out.',
+            title: 'Logged Out',
+            additional: ['redirect' => '/admin/login']
         );
     }
 }

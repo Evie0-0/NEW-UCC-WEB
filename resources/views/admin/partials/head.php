@@ -13,10 +13,10 @@ $files = $data['files'] ?? [];
     <title><?= $this->helper->escape($title) ?></title>
 
     <?php foreach ((array) ($files['css'] ?? []) as $path): ?>
-        <link rel="stylesheet" href="<?= $this->helper->escape($this->asset('admin', $path)) ?>">
+        <link rel="stylesheet" href="<?= $this->helper->escape($this->asset($path)) ?>">
     <?php endforeach; ?>
 
     <?php foreach ((array) ($files['js'] ?? []) as $path): ?>
-        <script type="module" src="<?= $this->helper->escape($this->asset('admin', $path)) ?>"></script>
+        <script type="module" src="<?= $this->helper->escape($this->asset($path)) ?>"></script>
     <?php endforeach; ?>
 </head>

@@ -24,8 +24,7 @@ return [
         && filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOL),
     'timezone' => $_ENV['APP_TIMEZONE'] ?? 'Asia/Manila',
     'maintenance' => [
-        'public' => filter_var($_ENV['APP_PUBLIC_MAINTENANCE'] ?? false, FILTER_VALIDATE_BOOL),
-        'admin' => filter_var($_ENV['APP_ADMIN_MAINTENANCE'] ?? false, FILTER_VALIDATE_BOOL),
-    ],
-    'maintenance_message' => 'The website is currently under maintenance. Please try again later.',
+        'enabled' => filter_var($_ENV['APP_MAINTENANCE'] ?? false, FILTER_VALIDATE_BOOL),
+        'message' => 'The website is currently under maintenance. Please try again later.'
+    ]
 ];

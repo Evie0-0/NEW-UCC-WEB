@@ -3,39 +3,49 @@ declare(strict_types=1);
 
 namespace Controllers;
 
-use Helpers\Helper;
+use Core\App;
+use Repositories\AuditLogRepository;
+use Repositories\UserRepository;
+use Services\AuditLogService;
 use Services\UserService;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 
 final class UserController {
-    public function __construct(
-        private readonly UserService $service,
-        private readonly Helper $helper
-    ) {}
-
-    public function login(Request $request): JsonResponse {
-        $data = $request->getPayload()->all();
-
-        $username = $data['username'] ?? null;
-        $password = $data['password'] ?? null;
+    public function login(App $app): array {
+        $username = $_POST['username'] ?? null;
+        $password = $_POST['password'] ?? null;
 
         if (!is_string($username) || !is_string($password)) {
-            $status = Response::HTTP_UNPROCESSABLE_ENTITY;
-
-            return new JsonResponse(
-                $this->helper->responseData(
-                    status: $status,
-                    message: 'Username and password must be provided as text.',
-                    title: 'Invalid Login Details'
-                ),
-                $status
-            );
+            return $app->json($app->helper->payload(
+                status: 422,
+                message: 'Enter your username or password as text.',
+                title: 'Invalid Login Details'
+            ));
         }
 
-        $result = $this->service->authenticate($username, $password, $request->getSession());
+        $username = trim($username);
 
-        return new JsonResponse($result, $result['result']['status']);
+        if ($username === '' || $password === '') {
+            return $app->json($app->helper->payload(
+                status: 422,
+                message: 'Enter your username or password.',
+                title: 'Missing Login Details'
+            ));
+        }
+
+        $pdo = $app->db();
+
+        $auditLog = new AuditLogService(new AuditLogRepository($pdo), $app->helper);
+        $users = new UserService(new UserRepository($pdo), $auditLog, $pdo, $app->helper);
+
+        return $app->json($users->authenticate($username, $password));
+    }
+
+    public function logout(App $app): array {
+        $pdo = $app->db();
+
+        $auditLog = new AuditLogService(new AuditLogRepository($pdo), $app->helper);
+        $users = new UserService(new UserRepository($pdo), $auditLog, $pdo, $app->helper);
+
+        return $app->json($users->logout());
     }
 }

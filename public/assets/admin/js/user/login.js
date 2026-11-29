@@ -1,4 +1,4 @@
-import { showResult, showUnexpectedError } from "./helper.js";
+import { showResult, showUnexpectedError } from "../helper.js";
 
 const form = document.querySelector('#form');
 const message = document.querySelector('#message');
@@ -27,13 +27,9 @@ async function login() {
         const response = await fetch('/api/user/login', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
                 'Csrf-Token': fields.get('csrf_token')
             },
-            body: JSON.stringify({
-                username: fields.get('username'),
-                password: fields.get('password'),
-            }),
+            body: fields
         });
 
         const { result, redo_password: redoPassword, redirect } = await response.json();
@@ -48,11 +44,8 @@ async function login() {
         }
 
         await showResult(result, 'OK', 5000);
-
-        if (typeof redirect === 'string') {
-            form.reset();
-            window.location.href = redirect;
-        }
+        form.reset();
+        window.location.href = redirect;
     } catch {
         retry = await showUnexpectedError();
     } finally {
