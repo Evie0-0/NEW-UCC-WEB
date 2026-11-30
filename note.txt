@@ -1,9 +1,9 @@
 routes:
-/admin/ - dashboard (will show login if not login)
-/admin/user/login - login
-/admin/user/logout - logout
-/admin/audit/ - audit logs
-/admin/users/ - user management
+/admin/ - dashboard (will show login if not login) (last)
+/admin/user/login - login (finished)
+/admin/user/logout - logout (finished)
+/admin/audit/ - audit logs (finished)
+/admin/users/ - user management (finished aside from create and edit)
 /admin/users/create - user create (in development)
 
 Do:

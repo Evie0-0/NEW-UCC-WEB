@@ -72,7 +72,7 @@ declare(strict_types=1);
         <template id="row-actions">
             <div>
                 <button type="button" data-preview>Preview</button>
-                <a data-edit>Edit</a>
+                <button type="button" data-edit>Edit</button>
                 <button type="button" data-activate hidden>Activate</button>
                 <button type="button" data-deactivate hidden>Deactivate</button>
             </div>
