@@ -1,8 +1,9 @@
-import { showResult, showUnexpectedError } from '../helper.js';
+import { api, showChoice, showResult } from '../helper.js';
+import { logoutChannel } from './logout-channel.js';
 
-const form = document.querySelector('#form');
-const cancelBtn = form.elements.namedItem('cancel_btn');
-const logoutBtn = form.elements.namedItem('logout_btn');
+const form = document.getElementById('form');
+const cancelBtn = document.getElementById('cancel-btn');
+const logoutBtn = document.getElementById('logout-btn');
 
 async function logout() {
     const fields = new FormData(form);
@@ -12,11 +13,9 @@ async function logout() {
     let retry = false;
 
     try {
-        const response = await fetch('/api/users/logout', {
-            method: 'POST',
-            headers: {
-                'Csrf-Token': fields.get('csrf_token')
-            }
+        const response = await api(form.action, {
+            method: form.method,
+            headers: { 'Csrf-Token': fields.get('csrf_token') }
         });
 
         const { result, redirect } = await response.json();
@@ -26,10 +25,17 @@ async function logout() {
             return;
         }
 
+        logoutChannel.postMessage('logout-success');
+
         await showResult(result, 'OK', 3000);
-        window.location.href = redirect;
+        window.location.replace(redirect);
     } catch {
-        retry = await showUnexpectedError();
+        retry = await showChoice(
+            'Something Went Wrong',
+            'An unexpected error occurred. Would you like to try again?',
+            'Retry',
+            'OK'
+        );
     } finally {
         cancelBtn.disabled = false;
         logoutBtn.disabled = false;

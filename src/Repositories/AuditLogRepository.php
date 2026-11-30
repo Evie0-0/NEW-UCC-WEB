@@ -6,60 +6,98 @@ namespace Repositories;
 use PDO;
 
 final class AuditLogRepository {
+    public const PAGE_SIZE = 10;
+
     public function __construct(
         private readonly PDO $connection
     ) {}
 
     public function insert(string $action, string $description, string $entityType, int $entityId, int $actorId): void {
-        $query = "INSERT INTO audit_logs (action, description, entity_type, entity_id, actor_id)
-            VALUES (?,?,?,?,?)";
+        $query = 'INSERT INTO audit_logs (action, description, entity_type, entity_id, actor_id)
+            VALUES (?,?,?,?,?)';
         $statement = $this->connection->prepare($query);
         $statement->execute([$action, $description, $entityType, $entityId, $actorId]);
     }
 
-    public function fetchUniqueActions(): array {
-        $query = "SELECT DISTINCT action FROM audit_logs
-            ORDER BY action ASC";
+    public function getItemsUniqueActions(): array {
+        $query = 'SELECT DISTINCT action FROM audit_logs
+            ORDER BY action ASC';
         $statement = $this->connection->query($query);
 
         return $statement->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    public function filterItems(string $search, string $filter, string $sort, string $from, string $to): array {
-        $query = "SELECT a.*, u.username AS actor_username
-            FROM audit_logs AS a
-            LEFT JOIN users AS u ON u.id = a.actor_id";
-
-        $pattern = "%" . $search . "%";
-        $conditions = ["(a.action LIKE ? OR a.description LIKE ? OR u.username LIKE ?)"];
-        $parameters = [$pattern, $pattern, $pattern];
-
-        if ($filter !== 'all') {
-            $conditions[] = "a.action = ?";
-            $parameters[] = $filter;
-        }
-
-        if ($from !== '') {
-            $conditions[] = "a.created_at >= ?";
-            $parameters[] = $from . " 00:00:00";
-        }
-
-        if ($to !== '') {
-            $conditions[] = "a.created_at < DATE_ADD(?, INTERVAL 1 DAY)";
-            $parameters[] = $to . " 00:00:00";
-        }
+    public function filterItems(string $search, string $action, string $sort, string $from, string $to, int $page): array {
+        [$query, $parameters] = $this->filteredItems($search, $action, $from, $to);
 
         $orderBy = match ($sort) {
             'added_asc' => 'a.created_at ASC, a.id ASC',
-            'added_desc' => 'a.created_at DESC, a.id ASC',
+            'added_desc' => 'a.created_at DESC, a.id ASC'
         };
 
-        $query .= " WHERE " . implode(" AND ", $conditions);
-        $query .= " ORDER BY " . $orderBy;
+        $statement = $this->connection->prepare(
+            "SELECT a.*, u.username AS actor_username
+            $query
+            ORDER BY $orderBy
+            LIMIT ? OFFSET ?"
+        );
 
-        $statement = $this->connection->prepare($query);
-        $statement->execute($parameters);
+        foreach ($parameters as $index => $value) {
+            $statement->bindValue($index + 1, $value, PDO::PARAM_STR);
+        }
+
+        $statement->bindValue(count($parameters) + 1, self::PAGE_SIZE, PDO::PARAM_INT);
+        $statement->bindValue(count($parameters) + 2, ($page - 1) * self::PAGE_SIZE, PDO::PARAM_INT);
+        $statement->execute();
 
         return $statement->fetchAll();
+    }
+
+    public function countFilteredItems(string $search, string $action, string $from, string $to): int {
+        [$query, $parameters] = $this->filteredItems($search, $action, $from, $to);
+
+        $statement = $this->connection->prepare("SELECT COUNT(*) $query");
+        $statement->execute($parameters);
+
+        return (int) $statement->fetchColumn();
+    }
+
+    private function filteredItems(string $search, string $action, string $from, string $to): array {
+        $pattern = '%' . $search . '%';
+        $conditions = ['(a.action LIKE ? OR a.description LIKE ? OR u.username LIKE ?)'];
+        $parameters = [$pattern, $pattern, $pattern];
+
+        if ($action !== 'all') {
+            $conditions[] = 'a.action = ?';
+            $parameters[] = $action;
+        }
+
+        if ($from !== '') {
+            $conditions[] = 'a.created_at >= ?';
+            $parameters[] = $from . ' 00:00:00';
+        }
+
+        if ($to !== '') {
+            $conditions[] = 'a.created_at < DATE_ADD(?, INTERVAL 1 DAY)';
+            $parameters[] = $to . ' 00:00:00';
+        }
+
+        $query = 'FROM audit_logs AS a
+            LEFT JOIN users AS u ON u.id = a.actor_id
+            WHERE ' . implode(' AND ', $conditions);
+
+        return [$query, $parameters];
+    }
+
+    public function getItemById(int $id): array|false {
+        $query = 'SELECT a.*, u.username AS actor_username
+            FROM audit_logs AS a
+            LEFT JOIN users AS u ON u.id = a.actor_id
+            WHERE a.id = ?';
+
+        $statement = $this->connection->prepare($query);
+        $statement->execute([$id]);
+
+        return $statement->fetch();
     }
 }

@@ -19,4 +19,6 @@ $files = $data['files'] ?? [];
     <?php foreach ((array) ($files['js'] ?? []) as $path): ?>
         <script type="module" src="<?= $this->helper->escape($this->asset($path)) ?>"></script>
     <?php endforeach; ?>
+
+    <script type="module" src="<?= $this->helper->escape($this->asset('admin/js/user/logout-channel.js')) ?>"></script>
 </head>

@@ -26,7 +26,7 @@ final class RequireLogin implements MiddlewareInterface {
                 'hint' => 'You must be signed in to view this page.',
                 'action' => [
                     'label' => 'Login',
-                    'url' => '/admin/login',
+                    'url' => '/admin/user/login',
                 ]
             ]
         );

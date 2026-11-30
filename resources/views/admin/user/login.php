@@ -9,23 +9,21 @@ declare(strict_types=1);
     <main>
         <h1>Login</h1>
 
-        <form id="form" method="post">
+        <form id="form" method="post" action="/api/user/login">
             <input type="hidden" name="csrf_token" value="<?= $this->helper->escape($data['csrf_token']) ?>">
 
             <div>
                 <label for="username">Username</label>
-                <input id="username" name="username" type="text" autocomplete="username" required>
+                <input type="text" id="username" name="username" data-sync required>
             </div>
 
             <div>
                 <label for="password">Password</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <input type="password" id="password" name="password" required>
             </div>
 
-            <button type="submit" name="login_btn">Login</button>
+            <button type="submit" id="login-btn">Login</button>
         </form>
-
-        <p id="message" role="status"></p>
     </main>
 </body>
 </html>

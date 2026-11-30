@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Services;
 
-use Core\App;
 use Helpers\Helper;
 use PDO;
 use Repositories\UserRepository;
@@ -11,20 +10,21 @@ use RuntimeException;
 use Throwable;
 
 final class UserService {
-    private const FILTER_KEYS = ['all', 'admin', 'superadmin'];
-    private const SORT_KEY = ['added_asc', 'added_desc', 'username_asc', 'username_desc'];
+    private const ROLE_KEYS = ['all', 'admin', 'superadmin'];
+    private const STATUS_KEYS = ['all', 'active', 'inactive'];
+    private const SORT_KEYS = ['added_asc', 'added_desc', 'username_asc', 'username_desc'];
 
     public function __construct(
         private readonly UserRepository $repository,
-        private readonly AuditLogService $auditLog,
+        private readonly AuditLogService $auditLogService,
         private readonly PDO $connection,
         private readonly Helper $helper
     ) {}
 
     public function login(string $username, string $password): array {
-        $user = $this->repository->getItemByUsername($username);
+        $storedUser = $this->repository->getItemByUsername(username: $username);
 
-        if ($user === false || !password_verify($password, $user['password'])) {
+        if ($storedUser === false || !password_verify($password, $storedUser['password'])) {
             return $this->helper->payload(
                 status: 404,
                 message: 'Invalid username or password.',
@@ -37,14 +37,14 @@ final class UserService {
             throw new RuntimeException('Failed to regenerate the session ID.');
         }
 
-        $userId = (int) $user['id'];
+        $userId = (int) $storedUser['id'];
 
         $this->connection->beginTransaction();
 
         try {
-            $this->repository->updateLastLoggedIn($userId);
+            $this->repository->updateLastLoggedIn(id: $userId);
 
-            $this->auditLog->record(
+            $this->auditLogService->record(
                 action: 'Login',
                 description: 'User logged in.',
                 entityType: 'User',
@@ -63,8 +63,9 @@ final class UserService {
 
         $_SESSION['user'] = [
             'id' => $userId,
-            'username' => $user['username'],
-            'role' => $user['role']
+            'username' => $storedUser['username'],
+            'role' => $storedUser['role'],
+            'session_version' => (int) $storedUser['session_version']
         ];
 
         if (!session_write_close()) {
@@ -100,7 +101,7 @@ final class UserService {
         ]);
 
         try {
-            $this->auditLog->record(
+            $this->auditLogService->record(
                 action: 'Logout',
                 description: 'User logged out.',
                 entityType: 'User',
@@ -115,20 +116,28 @@ final class UserService {
             status: 200,
             message: 'You have been logged out.',
             title: 'Logged Out',
-            additional: ['redirect' => '/admin/login']
+            additional: ['redirect' => '/admin/user/login']
         );
     }
 
-    public function filter(string $search, string $filter, string $sort, int $page): array {
-        if (!in_array($filter, self::FILTER_KEYS, true)) {
+    public function filter(string $search, string $role, string $status, string $sort, int $page): array {
+        if (!in_array($role, self::ROLE_KEYS, true)) {
             return $this->helper->payload(
                 status: 422,
-                message: 'Filter is not a valid selection.',
-                title: 'Invalid Filter'
+                message: 'Role is not a valid selection.',
+                title: 'Invalid Role'
             );
         }
 
-        if (!in_array($sort, self::SORT_KEY, true)) {
+        if (!in_array($status, self::STATUS_KEYS, true)) {
+            return $this->helper->payload(
+                status: 422,
+                message: 'Status is not a valid selection.',
+                title: 'Invalid Status'
+            );
+        }
+
+        if (!in_array($sort, self::SORT_KEYS, true)) {
             return $this->helper->payload(
                 status: 422,
                 message: 'Sort is not a valid selection.',
@@ -144,13 +153,14 @@ final class UserService {
             );
         }
 
-        $total = $this->repository->countFilteredItems($search, $filter);
-        $maxPage = max(1, (int) ceil($total / 10));
+        $total = $this->repository->countFilteredItems($search, $role, $status);
+        $maxPage = max(1, (int) ceil($total / UserRepository::PAGE_SIZE));
         $currentPage = min($page, $maxPage);
 
-        $users = $this->repository->filterItems(
+        $storedUsers = $this->repository->filterItems(
             search: $search,
-            filter: $filter,
+            role: $role,
+            status: $status,
             sort: $sort,
             page: $currentPage
         );
@@ -159,32 +169,87 @@ final class UserService {
             status: 200,
             message: 'Users loaded.',
             title: 'Users',
-            data: [
-                'items' => $users,
+            data: $storedUsers,
+            additional: [
                 'current_page' => $currentPage,
+                'total_items' => $total,
                 'min_page' => 1,
                 'max_page' => $maxPage
             ]
         );
     }
 
-    public function create(string $username, string $password, string $email): array {
-        if ($this->repository->getItemByUsername($username) !== false) {
+    public function preview(int $id): array {
+        $storedUser = $this->repository->getItemById(id: $id);
+
+        if ($storedUser === false) {
             return $this->helper->payload(
-                status: 422,
-                message: 'Username already exists.',
-                title: 'Invalid Usernaem'
+                status: 404,
+                message: 'The selected user could not be found.',
+                title: 'User Not Found'
             );
         }
 
-        if ($this->repository->getItemByEmail($email) !== false) {
+        return $this->helper->payload(
+            status: 200,
+            message: 'User details loaded.',
+            title: 'User Details',
+            data: $storedUser
+        );
+    }
+
+    public function changeStatus(int $id, string $status): array {
+        if (!in_array($status, ['active', 'inactive'], true)) {
             return $this->helper->payload(
                 status: 422,
-                message: 'Email address already exists.',
-                title: 'Invalid Email Address'
+                message: 'Status is not a valid selection.',
+                title: 'Invalid Status'
             );
         }
 
-        $code = (string)
+        $active = $status === 'active';
+        $userId = (int) $_SESSION['user']['id'];
+
+        $this->connection->beginTransaction();
+
+        try {
+            $storedUser = $this->repository->getItemById(id: $id, forUpdate: true);
+
+            if ($storedUser === false) {
+                $this->connection->rollBack();
+
+                return $this->helper->payload(
+                    status: 404,
+                    message: 'Current user could not be found.',
+                    title: 'User Not Found'
+                );
+            }
+
+            if (((int) $storedUser['active'] === 1) !== $active) {
+                $this->repository->updateActive(id: $id, active: $active);
+
+                $this->auditLogService->record(
+                    action: $active ? 'Activate' : 'Deactivate',
+                    description: $active ? 'User was activated.' : 'User was deactivated.',
+                    entityType: 'User',
+                    entityId: $id,
+                    actorId: $userId
+                );
+            }
+
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $e;
+        }
+
+        return $this->helper->payload(
+            status: 200,
+            message: $active ? 'The user is now active.' : 'The user is now inactive.',
+            title: 'User Status Updated'
+        );
     }
 }

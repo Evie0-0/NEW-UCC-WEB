@@ -6,12 +6,13 @@ use Controllers\PostController;
 use Controllers\UserController;
 use Core\Router;
 use Middleware\CheckMaintenance;
+use Middleware\CheckSessionVersion;
 use Middleware\RequireAdminAccess;
 use Middleware\RequireLogin;
 use Middleware\VerifyCsrf;
 
 return static function (Router $router): void {
-    $router->group([CheckMaintenance::class], static function (Router $router): void {
+    $router->group([CheckMaintenance::class, CheckSessionVersion::class], static function (Router $router): void {
         $router->get('/api/posts/filter', [PostController::class, 'filter'])
             ->middleware(RequireLogin::class);
 
@@ -19,16 +20,20 @@ return static function (Router $router): void {
             $router->post('/api/user/login', [UserController::class, 'login']);
 
             $router->group([RequireLogin::class], static function (Router $router): void {
-                $router->post('/api/users/logout', [UserController::class, 'logout']);
+                $router->post('/api/user/logout', [UserController::class, 'logout']);
 
                 $router->group([RequireAdminAccess::class], static function (Router $router): void {
+                    $router->post('/api/users/status', [UserController::class, 'changeStatus']);
                 });
             });
         });
 
         $router->group([RequireLogin::class, RequireAdminAccess::class], static function (Router $router): void {
-            $router->get('/api/users/filter', [UserController::class, 'filter']);
+            $router->get('/api/audit/actions', [AuditLogController::class, 'actions']);
             $router->get('/api/audit/filter', [AuditLogController::class, 'filter']);
+            $router->get('/api/audit/preview', [AuditLogController::class, 'preview']);
+            $router->get('/api/users/filter', [UserController::class, 'filter']);
+            $router->get('/api/users/preview', [UserController::class, 'preview']);
         });
     });
 };

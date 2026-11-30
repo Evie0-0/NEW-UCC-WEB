@@ -8,6 +8,12 @@ use Repositories\AuditLogRepository;
 use Services\AuditLogService;
 
 final class AuditLogController {
+    public function actions(App $app): array {
+        $service = new AuditLogService(new AuditLogRepository($app->db()), $app->helper);
+
+        return $app->json($service->actions());
+    }
+
     public function filter(App $app): array {
         $search = $_GET['q'] ?? '';
 
@@ -20,17 +26,17 @@ final class AuditLogController {
         }
 
         $search = trim($search);
-        $filter = $_GET['filter'] ?? '';
+        $action = $_GET['action'] ?? 'all';
 
-        if (!is_string($filter)) {
+        if (!is_string($action)) {
             return $app->json($app->helper->payload(
                 status: 422,
-                message: 'Filter must be a text.',
-                title: 'Invalid Filter'
+                message: 'Action must be a text.',
+                title: 'Invalid Action'
             ));
         }
 
-        $sort = $_GET['sort'] ?? '';
+        $sort = $_GET['sort'] ?? 'added_desc';
 
         if (!is_string($sort)) {
             return $app->json($app->helper->payload(
@@ -60,14 +66,43 @@ final class AuditLogController {
             ));
         }
 
+        $pageInput = $_GET['page'] ?? '1';
+        $page = is_string($pageInput) ? $app->helper->filterInt($pageInput, 1) : false;
+
+        if ($page === false) {
+            return $app->json($app->helper->payload(
+                status: 422,
+                message: 'Page number must be a whole number of 1 or higher.',
+                title: 'Invalid Page Number'
+            ));
+        }
+
         $service = new AuditLogService(new AuditLogRepository($app->db()), $app->helper);
 
         return $app->json($service->filter(
             search: $search,
-            filter: $filter,
+            action: $action,
             sort: $sort,
             from: $from,
-            to: $to
+            to: $to,
+            page: $page
         ));
+    }
+
+    public function preview(App $app): array {
+        $idInput = $_GET['id'] ?? '';
+        $id = is_string($idInput) ? $app->helper->filterInt($idInput, 1) : false;
+
+        if ($id === false) {
+            return $app->json($app->helper->payload(
+                status: 422,
+                message: 'Audit Log ID must be a whole number of 1 or higher.',
+                title: 'Invalid Audit Log ID'
+            ));
+        }
+
+        $service = new AuditLogService(new AuditLogRepository($app->db()), $app->helper);
+
+        return $app->json($service->preview($id));
     }
 }

@@ -1,3 +1,13 @@
+export async function api(url, options) {
+    const response = await fetch(url, options);
+
+    if (response.status == 401) {
+        window.location.replace('/admin/user/login');
+    }
+
+    return response;
+}
+
 export function showResult({ title, message }, label = null, timeoutMs = null) {
     const dialog = document.createElement('dialog');
 
@@ -76,17 +86,6 @@ export function showChoice(title, message, okLabel, cancelLabel) {
         document.body.append(dialog);
         dialog.showModal();
     });
-}
-
-export async function showUnexpectedError(title = null, message = null) {
-    const choice = await showChoice(
-        title ?? 'Something Went Wrong',
-        message ?? 'An unexpected error occurred. Would you like to try again?',
-        'Retry',
-        'Cancel'
-    );
-
-    return choice;
 }
 
 export function formatDateTime(value) {

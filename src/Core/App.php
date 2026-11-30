@@ -46,7 +46,7 @@ final class App {
     }
 
     public function error(string $path, array $payload): array {
-        if ($path === '/api' || str_starts_with($path, '/api/')) {
+        if (str_starts_with($path, '/api/')) {
             return $this->json($payload);
         }
 

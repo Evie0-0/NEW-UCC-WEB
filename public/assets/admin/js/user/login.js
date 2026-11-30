@@ -1,35 +1,56 @@
-import { showResult, showUnexpectedError } from "../helper.js";
+import { api, showChoice, showResult } from "../helper.js";
 
-const form = document.querySelector('#form');
-const message = document.querySelector('#message');
-const loginBtn = form.elements.namedItem('login_btn');
-const password = form.elements.namedItem('password');
+const form = document.getElementById('form');
+const username = form.elements.namedItem('username');
+const usernameKey = 'ucc:user:login:username';
 
-window.addEventListener('beforeunload', (event) => {
-    const fields = new FormData(form);
-    fields.delete('csrf_token');
+username.value = localStorage.getItem(usernameKey) ?? username.value;
 
-    const dirty = Array.from(fields.values()).some((value) => value !== '');
+username.addEventListener('input', () => {
+    localStorage.setItem(usernameKey, username.value);
+});
 
-    if (dirty) {
-        event.preventDefault();
+window.addEventListener('storage', (event) => {
+    if (event.storageArea === localStorage && event.key === usernameKey) {
+        username.value = event.newValue ?? '';
     }
 });
 
-async function login() {
-    const fields = new FormData(form);
-    message.textContent = '';
-    loginBtn.disabled = true;
+const password = form.elements.namedItem('password');
 
+function warnBeforeLeaving(event) {
+    if (username.value !== '' || password.value !== '') {
+        event.preventDefault();
+    }
+}
+window.addEventListener('beforeunload', warnBeforeLeaving);
+
+const loginChannel = new BroadcastChannel('ucc:user:login');
+
+async function finishLogin(redirect) {
+    localStorage.removeItem('ucc:user:login:username');
+    form.reset();
+    window.location.replace(redirect);
+}
+
+loginChannel.addEventListener('message', async ({ data }) => {
+    if (data?.type !== 'login-success') return;
+
+    await finishLogin(data.redirect);
+});
+
+const loginBtn = document.getElementById('login-btn');
+
+async function login() {
+    const formFields = new FormData(form);
+    loginBtn.disabled = true;
     let retry = false;
 
     try {
-        const response = await fetch('/api/user/login', {
-            method: 'POST',
-            headers: {
-                'Csrf-Token': fields.get('csrf_token')
-            },
-            body: fields
+        const response = await api(form.action, {
+            method: form.method,
+            headers: { 'Csrf-Token': formFields.get('csrf_token') },
+            body: formFields
         });
 
         const { result, redo_password: redoPassword, redirect } = await response.json();
@@ -43,11 +64,16 @@ async function login() {
             return;
         }
 
+        loginChannel.postMessage({ type: 'login-success', redirect });
         await showResult(result, 'OK', 5000);
-        form.reset();
-        window.location.href = redirect;
+        await finishLogin(redirect);
     } catch {
-        retry = await showUnexpectedError();
+        retry = await showChoice(
+            'Something Went Wrong',
+            'An unexpected error occurred. Would you like to try again?',
+            'Retry',
+            'OK'
+        );
     } finally {
         loginBtn.disabled = false;
     }

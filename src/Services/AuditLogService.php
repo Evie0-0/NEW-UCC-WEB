@@ -5,7 +5,6 @@ namespace Services;
 
 use Helpers\Helper;
 use InvalidArgumentException;
-use PDO;
 use Repositories\AuditLogRepository;
 
 final class AuditLogService {
@@ -52,12 +51,21 @@ final class AuditLogService {
         );
     }
 
-    public function filter(string $search, string $filter, string $sort, string $from, string $to): array {
-        if ($filter !== 'all' && !in_array($filter, $this->repository->fetchUniqueActions(), true)) {
+    public function actions(): array {
+        return $this->helper->payload(
+            status: 200,
+            message: 'Audit actions loaded.',
+            title: 'Audit Actions',
+            data: $this->repository->getItemsUniqueActions()
+        );
+    }
+
+    public function filter(string $search, string $action, string $sort, string $from, string $to, int $page): array {
+        if ($action !== 'all' && !in_array($action, $this->repository->getItemsUniqueActions(), true)) {
             return $this->helper->payload(
                 status: 422,
-                message: 'Filter is not a valid selection.',
-                title: 'Invalid Filter'
+                message: 'Action is not a valid selection.',
+                title: 'Invalid Action'
             );
         }
 
@@ -77,23 +85,57 @@ final class AuditLogService {
             );
         }
 
+        if ($page < 1) {
+            return $this->helper->payload(
+                status: 422,
+                message: 'Page number must be 1 or higher.',
+                title: 'Invalid Page Number'
+            );
+        }
+
+        $total = $this->repository->countFilteredItems($search, $action, $from, $to);
+        $maxPage = max(1, (int) ceil($total / AuditLogRepository::PAGE_SIZE));
+        $currentPage = min($page, $maxPage);
+
         $storedAuditLogs = $this->repository->filterItems(
             search: $search,
-            filter: $filter,
+            action: $action,
             sort: $sort,
             from: $from,
-            to: $to
+            to: $to,
+            page: $currentPage
         );
 
         return $this->helper->payload(
             status: 200,
             message: 'Audit logs loaded.',
             title: 'Audit Logs',
-            data: $storedAuditLogs
+            data: $storedAuditLogs,
+            additional: [
+                'current_page' => $currentPage,
+                'total_items' => $total,
+                'min_page' => 1,
+                'max_page' => $maxPage
+            ]
         );
     }
 
-    public function listActions(): array {
-        return $this->repository->fetchUniqueActions();
+    public function preview(int $id): array {
+        $storedAuditLog = $this->repository->getItemById($id);
+
+        if ($storedAuditLog === false) {
+            return $this->helper->payload(
+                status: 404,
+                message: 'Audit log entry could not be found.',
+                title: 'Audit Log Not Found'
+            );
+        }
+
+        return $this->helper->payload(
+            status: 200,
+            message: 'Audit log details loaded.',
+            title: 'Audit Log Details',
+            data: $storedAuditLog
+        );
     }
 }

@@ -10,7 +10,12 @@ session_name('UCCSESSID');
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 
+$sessionLifetime = 7 * 24 * 60 * 60; // 604,800 seconds = 7 days
+
+ini_set('session.gc_maxlifetime', (string) $sessionLifetime);
+
 session_set_cookie_params([
+    'lifetime' => $sessionLifetime,
     'path' => '/',
     'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
     'httponly' => true,

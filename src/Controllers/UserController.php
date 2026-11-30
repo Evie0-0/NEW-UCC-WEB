@@ -78,19 +78,29 @@ final class UserController {
         }
 
         $search = trim($search);
-        $filter = $_GET['filter'] ?? 'all';
+        $role = $_GET['role'] ?? 'all';
 
-        if (!is_string($filter)) {
+        if (!is_string($role)) {
             return $app->json($app->helper->payload(
                 status: 422,
-                message: 'Filter must be a text.',
-                title: 'Invalid Filter'
+                message: 'Role must be a text.',
+                title: 'Invalid Role'
+            ));
+        }
+
+        $status = $_GET['status'] ?? 'all';
+
+        if (!is_string($status)) {
+            return $app->json($app->helper->payload(
+                status: 422,
+                message: 'Status must be a text.',
+                title: 'Invalid Status'
             ));
         }
 
         $sort = $_GET['sort'] ?? 'added_desc';
 
-        if (!is_string(($sort))) {
+        if (!is_string($sort)) {
             return $app->json($app->helper->payload(
                 status: 422,
                 message: 'Sort must be a text.',
@@ -104,7 +114,7 @@ final class UserController {
         if ($page === false) {
             return $app->json($app->helper->payload(
                 status: 422,
-                message: 'Page number must be 1 or higher.',
+                message: 'Page number must be a whole number 1 or higher.',
                 title: 'Invalid Page Number'
             ));
         }
@@ -115,94 +125,61 @@ final class UserController {
 
         return $app->json($service->filter(
             search: $search,
-            filter: $filter,
+            role: $role,
+            status: $status,
             sort: $sort,
             page: $page
         ));
     }
 
-    public function create(App $app): array {
-        $username = $_GET['username'] ?? '';
+    public function preview(App $app): array {
+        $idInput = $_GET['id'] ?? '';
+        $id = is_string($idInput) ? $app->helper->filterInt($idInput, 1) : false;
 
-        if (!is_string($username)) {
-            $app->json($app->helper->payload(
+        if ($id === false) {
+            return $app->json($app->helper->payload(
                 status: 422,
-                message: 'Username must be a text.',
-                title: 'Invalid Username'
+                message: 'User ID must be a whole number of 1 or higher.',
+                title: 'Invalid User ID'
             ));
         }
 
-        $username = trim($username);
+        $pdo = $app->db();
+        $auditLogService = new AuditLogService(new AuditLogRepository($pdo), $app->helper);
+        $service = new UserService(new UserRepository($pdo), $auditLogService, $pdo, $app->helper);
 
-        if (mb_strlen($username, 'UTF-8') < 3) {
-            $app->json($app->helper->payload(
+        return $app->json($service->preview($id));
+    }
+
+    public function changeStatus(App $app): array {
+        $idInput = $_POST['id'] ?? '';
+        $id = is_string($idInput) ? $app->helper->filterInt($idInput, 1) : false;
+
+        if ($id === false) {
+            return $app->json($app->helper->payload(
                 status: 422,
-                message: 'Username must be at least 3 characters.',
-                title: 'Invalid Username'
+                message: 'User ID must be a whole number of 1 or higher.',
+                title: 'Invalid User ID'
             ));
         }
 
-        if (mb_strlen($username, 'UTF-8') > 50) {
-            $app->json($app->helper->payload(
+        $status = $_POST['status'] ?? '';
+
+        if (!is_string($status)) {
+            return $app->json($app->helper->payload(
                 status: 422,
-                message: 'Usename can be no more than 50 characters.',
-                title: 'Invalid Username'
+                message: 'Status must be a text.',
+                title: 'Invalid Status'
             ));
         }
 
-        $password = $_GET['password'] ?? '';
+        $pdo = $app->db();
+        $auditLogService = new AuditLogService(new AuditLogRepository($pdo), $app->helper);
+        $service = new UserService(new UserRepository($pdo), $auditLogService, $pdo, $app->helper);
 
-        if (!is_string($password)) {
-            $app->json($app->helper->payload(
-                status: 422,
-                message: 'Password must be a text.',
-                title: 'Invalid Password'
-            ));
-        }
-
-        if (mb_strlen($password, 'UTF-8') < 8) {
-            $app->json($app->helper->payload(
-                status: 422,
-                message: 'Password must be at least 8 characters.',
-                title: 'Invalid Password'
-            ));
-        }
-
-        if (strlen($password) > 72) {
-            $app->json($app->helper->payload(
-                status: 422,
-                message: 'Password can be no more than 72 bytes.',
-                title: 'Invalid Password'
-            ));
-        }
-
-        $email = $_GET['email'] ?? '';
-
-        if (!is_string($email)) {
-            $app->json($app->helper->payload(
-                status: 422,
-                message: 'Email address must be a text.',
-                title: 'Invalid Email Address'
-            ));
-        }
-
-        $email = trim($email);
-
-        if (strlen($email) > 200) {
-            $app->json($app->helper->payload(
-                status: 422,
-                message: 'Email address can be no more than 200 characters.',
-                title: 'Invalid Email Address'
-            ));
-        }
-
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $app->json($app->helper->payload(
-                status: 422,
-                message: 'Enter a valid email address.',
-                title: 'Invalid Email Address'
-            ));
-        }
-
+        return $app->json($service->changeStatus(
+            id: $id,
+            status: $status,
+        ));
     }
 }

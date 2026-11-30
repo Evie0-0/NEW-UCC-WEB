@@ -16,7 +16,7 @@ final class ShowLoginToGuests implements MiddlewareInterface {
         }
 
         if (!isset($_SESSION['user']['id'])) {
-            return (new PageController())->adminLogin($app);
+            return (new PageController())->adminUserLogin($app);
         }
 
         return $next();

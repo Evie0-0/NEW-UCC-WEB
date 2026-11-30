@@ -87,3 +87,22 @@
 [29-Nov-2026 13:55:35 UTC] PHP Parse error:  syntax error, unexpected token "public", expecting ";" or "{" in /home/mky/Documents/cur_projects/ucc_cms/src/Helpers/Helper.php on line 49
 [30-Nov-2026 05:20:13 Asia/Manila] [RuntimeException] View to render not found: admin/audit/index | ViewRenderer.php:38
 [30-Nov-2026 06:32:27 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 15:11:19 Asia/Manila] [Error] Call to undefined method Controllers\PageController::adminLogin() | Router.php:77
+[30-Nov-2026 15:11:46 Asia/Manila] [Error] Call to undefined method Controllers\PageController::adminUserLogin() | Router.php:77
+[30-Nov-2026 15:13:39 Asia/Manila] [ParseError] syntax error, unexpected token "}" | UserService.php:189
+[30-Nov-2026 15:13:41 Asia/Manila] [ParseError] syntax error, unexpected token "}" | UserService.php:189
+[30-Nov-2026 17:03:09 Asia/Manila] [Error] Call to undefined method Controllers\PageController::adminLogout() | Router.php:77
+[30-Nov-2026 22:00:50 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:00:55 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:01:05 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:01:13 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:03:41 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:04:02 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:04:35 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:04:40 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:04:58 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:05:01 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[30-Nov-2026 22:05:22 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38
+[01-Dec-2026 04:16:59 Asia/Manila] [Error] Undefined constant "Services\trua" | UserService.php:131
+[01-Dec-2026 04:17:08 Asia/Manila] [Error] Undefined constant "Services\trua" | UserService.php:131
+[01-Dec-2026 04:57:24 Asia/Manila] [TypeError] Cannot access offset of type string on string | UserService.php:227
