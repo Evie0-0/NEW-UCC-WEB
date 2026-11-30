@@ -88,3 +88,22 @@ export async function showUnexpectedError(title = null, message = null) {
 
     return choice;
 }
+
+export function formatDateTime(value) {
+    if (!value) {
+        return '—';
+    }
+
+    const parts = /^(\d{4}-\d{2}-\d{2})[ T]([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/.exec(value);
+
+    if (!parts) {
+        return value;
+    }
+
+    const [, date, hours, minutes, seconds = ''] = parts;
+    const hour = Number(hours);
+    const period = hour < 12 ? 'AM' : 'PM';
+    const displayHour = hour % 12 || 12;
+
+    return `${date} ${displayHour}:${minutes}${seconds} ${period}`;
+}

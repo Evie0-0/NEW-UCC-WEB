@@ -17,12 +17,12 @@ final class Helper {
         ));
     }
 
-    public function payload(int $status, string $message, ?string $title = null, mixed $data = null, array $additional = []): array {
+    public function payload(int $status, string $message, string $title, mixed $data = null, array $additional = []): array {
         return [
             'result' => [
                 'success' => $status >= 200 && $status < 300,
                 'status' => $status,
-                'title' => $title ?? 'Unknown Status',
+                'title' => $title,
                 'message' => $message
             ],
             'data' => $data,
@@ -34,29 +34,40 @@ final class Helper {
         return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
-    public function filterInt(mixed $input, int $minRange, bool $allowMaxRange = false, int $maxRange = 0): int|false {
+    public function filterInt(mixed $value, int $minRange, bool $allowMaxRange = false, int $maxRange = 0): int|false {
         $options = ['min_range' => $minRange];
 
         if ($allowMaxRange) {
             $options['max_range'] = $maxRange;
         }
 
-        return filter_var($input, FILTER_VALIDATE_INT, ['options' => $options]);
+        return filter_var($value, FILTER_VALIDATE_INT, ['options' => $options]);
     }
 
-    public function validateImage(mixed $image): array {
-        $image ??= ['error' => [], 'tmp_name' => []];
+    public function isValidDate(mixed $value): bool {
+        if ($value === '') {
+            return false;
+        }
+
+        if (!is_string($value) || preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/', $value, $parts) !== 1) {
+            return false;
+        }
+
+        return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+    }
+    public function validateImages(mixed $images): array {
+        $images ??= ['error' => [], 'tmp_name' => []];
 
         if (
-            !is_array($image)
-            || !is_array($image['error'] ?? null)
-            || !is_array($image['tmp_name'] ?? null)
-            || array_keys($image['error']) !== array_keys($image['tmp_name'])
+            !is_array($images)
+            || !is_array($images['error'] ?? null)
+            || !is_array($images['tmp_name'] ?? null)
+            || array_keys($images['error']) !== array_keys($images['tmp_name'])
         ) {
             return $this->payload(
                 status: 422,
-                message: 'Select featured images using the file picker.',
-                title: 'Invalid Featured Images'
+                message: 'Select images using the file picker.',
+                title: 'Invalid Images'
             );
         }
 
@@ -64,8 +75,8 @@ final class Helper {
         $allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
         $imageIndices = [];
 
-        foreach ($image['error'] as $index => $error) {
-            $path = $image['tmp_name'][$index];
+        foreach ($images['error'] as $index => $error) {
+            $path = $images['tmp_name'][$index];
             if ($error === UPLOAD_ERR_NO_FILE && $path === '') {
                 continue;
             }
@@ -73,7 +84,7 @@ final class Helper {
             if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
                 return $this->payload(
                     status: 422,
-                    message: 'Select smaller featured images. An image exceeds the upload size limit.',
+                    message: 'Select smaller images. An image exceeds the upload size limit.',
                     title: 'Invalid Featured Images'
                 );
             }
@@ -81,7 +92,7 @@ final class Helper {
             if ($error !== UPLOAD_ERR_OK || !is_string($path) || !is_uploaded_file($path)) {
                 return $this->payload(
                     status: 422,
-                    message: 'Select the featured images again. An image could not be uploaded.',
+                    message: 'Select images again. An image could not be uploaded.',
                     title: 'Invalid Featured Images'
                 );
             }
@@ -89,7 +100,7 @@ final class Helper {
             if (!in_array($fileInfo->file($path), $allowedTypes, true)) {
                 return $this->payload(
                     status: 422,
-                    message: 'Select featured images in JPEG, PNG, WebP, or GIF format.',
+                    message: 'Select images in JPEG, PNG, WebP, or GIF format.',
                     title: 'Invalid Featured Images'
                 );
             }
@@ -99,7 +110,7 @@ final class Helper {
 
         return $this->payload(
             status: 200,
-            message: 'The featured images passed validation.',
+            message: 'The images passed validation.',
             title: 'Validation Passed',
             data: $imageIndices
         );

@@ -84,3 +84,6 @@
 [27-Nov-2026 22:52:45 Asia/Manila] [ErrorException] session_start(): Ignoring session_start() because a session is already active (started from /home/mky/Documents/cur_projects/ucc_cms/src/Middleware/ShowLoginToGuests.php on line 14) | ShowLoginToGuests.php:14
 [27-Nov-2026 22:52:45 Asia/Manila] [ErrorException] session_start(): Ignoring session_start() because a session is already active (started from /home/mky/Documents/cur_projects/ucc_cms/src/Middleware/ShowLoginToGuests.php on line 14) | ShowLoginToGuests.php:14
 [28-Nov-2026 01:18:45 Asia/Manila] [RuntimeException] View to render not found: admin/login | ViewRenderer.php:38
+[29-Nov-2026 13:55:35 UTC] PHP Parse error:  syntax error, unexpected token "public", expecting ";" or "{" in /home/mky/Documents/cur_projects/ucc_cms/src/Helpers/Helper.php on line 49
+[30-Nov-2026 05:20:13 Asia/Manila] [RuntimeException] View to render not found: admin/audit/index | ViewRenderer.php:38
+[30-Nov-2026 06:32:27 Asia/Manila] [RuntimeException] View to render not found: admin/users/index | ViewRenderer.php:38

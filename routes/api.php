@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use Controllers\AuditLogController;
 use Controllers\PostController;
 use Controllers\UserController;
 use Core\Router;
@@ -21,9 +22,13 @@ return static function (Router $router): void {
                 $router->post('/api/users/logout', [UserController::class, 'logout']);
 
                 $router->group([RequireAdminAccess::class], static function (Router $router): void {
-
                 });
             });
+        });
+
+        $router->group([RequireLogin::class, RequireAdminAccess::class], static function (Router $router): void {
+            $router->get('/api/users/filter', [UserController::class, 'filter']);
+            $router->get('/api/audit/filter', [AuditLogController::class, 'filter']);
         });
     });
 };

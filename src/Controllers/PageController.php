@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace Controllers;
 
 use Core\App;
+use Repositories\AuditLogRepository;
+use Services\AuditLogService;
 
 final class PageController {
     public function adminLogin(App $app): array {
@@ -28,6 +30,52 @@ final class PageController {
         ));
     }
 
+    public function adminDashboard(App $app): array {
+        return $app->page('admin/dashboard', $app->helper->payload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Dashboard'],
+                'user' => $_SESSION['user']
+            ]
+        ));
+    }
+
+    public function adminUserManagement(App $app): array {
+        return $app->page('admin/users/index', $app->helper->payload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'User Management'],
+                'files' => [
+                    'js' => ['admin/js/users/filter.js']
+                ],
+                'user' => $_SESSION['user']
+            ]
+        ));
+    }
+
+    public function adminAuditLog(App $app): array {
+        $auditLogRepository = new AuditLogRepository($app->db());
+        $auditLogService = new AuditLogService($auditLogRepository, $app->helper);
+
+        return $app->page('admin/audit/index', $app->helper->payload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Audit Log'],
+                'user' => $_SESSION['user'],
+                'files' => [
+                    'js' => ['admin/js/audit/filter.js']
+                ],
+                'actions' => $auditLogService->listActions()
+            ]
+        ));
+    }
+
     public function adminLogout(App $app): array {
         $token = $_SESSION['csrf_token'] ?? null;
 
@@ -46,18 +94,6 @@ final class PageController {
                     'js' => ['admin/js/user/logout.js']
                 ],
                 'csrf_token' => $token
-            ]
-        ));
-    }
-
-    public function adminDashboard(App $app): array {
-        return $app->page('admin/dashboard', $app->helper->payload(
-            status: 200,
-            message: '',
-            title: '',
-            additional: [
-                'site' => ['page_title' => 'Dashboard'],
-                'user' => $_SESSION['user']
             ]
         ));
     }

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Services;
 
+use Core\App;
 use Helpers\Helper;
 use PDO;
 use Repositories\UserRepository;
@@ -10,6 +11,9 @@ use RuntimeException;
 use Throwable;
 
 final class UserService {
+    private const FILTER_KEYS = ['all', 'admin', 'superadmin'];
+    private const SORT_KEY = ['added_asc', 'added_desc', 'username_asc', 'username_desc'];
+
     public function __construct(
         private readonly UserRepository $repository,
         private readonly AuditLogService $auditLog,
@@ -17,7 +21,7 @@ final class UserService {
         private readonly Helper $helper
     ) {}
 
-    public function authenticate(string $username, string $password): array {
+    public function login(string $username, string $password): array {
         $user = $this->repository->getItemByUsername($username);
 
         if ($user === false || !password_verify($password, $user['password'])) {
@@ -35,16 +39,6 @@ final class UserService {
 
         $userId = (int) $user['id'];
 
-        $_SESSION['user'] = [
-            'id' => $userId,
-            'username' => $user['username'],
-            'role' => $user['role']
-        ];
-
-        if (!session_write_close()) {
-            throw new RuntimeException('Failed to save the login session.');
-        }
-
         $this->connection->beginTransaction();
 
         try {
@@ -55,7 +49,7 @@ final class UserService {
                 description: 'User logged in.',
                 entityType: 'User',
                 entityId: $userId,
-                actorUserId: $userId
+                actorId: $userId
             );
 
             $this->connection->commit();
@@ -65,6 +59,16 @@ final class UserService {
             }
 
             throw $e;
+        }
+
+        $_SESSION['user'] = [
+            'id' => $userId,
+            'username' => $user['username'],
+            'role' => $user['role']
+        ];
+
+        if (!session_write_close()) {
+            throw new RuntimeException('Failed to save the login session.');
         }
 
         return $this->helper->payload(
@@ -95,13 +99,17 @@ final class UserService {
             'samesite' => $cookie['samesite']
         ]);
 
-        $this->auditLog->record(
-            action: 'Logout',
-            description: 'User logged out.',
-            entityType: 'User',
-            entityId: $userId,
-            actorUserId: $userId
-        );
+        try {
+            $this->auditLog->record(
+                action: 'Logout',
+                description: 'User logged out.',
+                entityType: 'User',
+                entityId: $userId,
+                actorId: $userId
+            );
+        } catch (Throwable $e) {
+            $this->helper->errorLog($e);
+        }
 
         return $this->helper->payload(
             status: 200,
@@ -109,5 +117,74 @@ final class UserService {
             title: 'Logged Out',
             additional: ['redirect' => '/admin/login']
         );
+    }
+
+    public function filter(string $search, string $filter, string $sort, int $page): array {
+        if (!in_array($filter, self::FILTER_KEYS, true)) {
+            return $this->helper->payload(
+                status: 422,
+                message: 'Filter is not a valid selection.',
+                title: 'Invalid Filter'
+            );
+        }
+
+        if (!in_array($sort, self::SORT_KEY, true)) {
+            return $this->helper->payload(
+                status: 422,
+                message: 'Sort is not a valid selection.',
+                title: 'Invalid Sort'
+            );
+        }
+
+        if ($page < 1) {
+            return $this->helper->payload(
+                status: 422,
+                message: 'Page number must be 1 or higher.',
+                title: 'Invalid Page Number'
+            );
+        }
+
+        $total = $this->repository->countFilteredItems($search, $filter);
+        $maxPage = max(1, (int) ceil($total / 10));
+        $currentPage = min($page, $maxPage);
+
+        $users = $this->repository->filterItems(
+            search: $search,
+            filter: $filter,
+            sort: $sort,
+            page: $currentPage
+        );
+
+        return $this->helper->payload(
+            status: 200,
+            message: 'Users loaded.',
+            title: 'Users',
+            data: [
+                'items' => $users,
+                'current_page' => $currentPage,
+                'min_page' => 1,
+                'max_page' => $maxPage
+            ]
+        );
+    }
+
+    public function create(string $username, string $password, string $email): array {
+        if ($this->repository->getItemByUsername($username) !== false) {
+            return $this->helper->payload(
+                status: 422,
+                message: 'Username already exists.',
+                title: 'Invalid Usernaem'
+            );
+        }
+
+        if ($this->repository->getItemByEmail($email) !== false) {
+            return $this->helper->payload(
+                status: 422,
+                message: 'Email address already exists.',
+                title: 'Invalid Email Address'
+            );
+        }
+
+        $code = (string)
     }
 }

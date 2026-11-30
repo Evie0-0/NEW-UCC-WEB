@@ -23,6 +23,8 @@ return static function (Router $router): void {
             $router->get('/admin/post/create', [PageController::class, 'adminPostCreate']);
 
             $router->group([RequireAdminAccess::class], static function (Router $router): void {
+                $router->get('/admin/users/', [PageController::class, 'adminUserManagement']);
+                $router->get('/admin/audit/', [PageController::class, 'adminAuditLog']);
             });
         });
     });
