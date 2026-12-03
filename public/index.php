@@ -39,7 +39,7 @@ try {
 } catch (Throwable $e) {
     $app->helper->errorLog($e);
 
-    $payload = $app->helper->payload(
+    $payload = $app->helper->responsePayload(
         status: 500,
         message: 'Something went wrong. Please try again later.',
         title: 'Internal Server Error'

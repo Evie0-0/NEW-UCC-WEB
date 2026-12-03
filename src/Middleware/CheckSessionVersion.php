@@ -21,8 +21,7 @@ final class CheckSessionVersion implements MiddlewareInterface {
             return $next();
         }
 
-        $repository = new UserRepository($app->db());
-        $storedUser = $repository->getSessionState(id: (int) $userId);
+        $storedUser = (new UserRepository($app->connection())->getSessionVersionById(id: (int) $userId));
         $sessionVersion = (int) ($_SESSION['user']['session_version'] ?? 0);
 
         if ($storedUser !== false && (int) $storedUser['active'] === 1 &&
@@ -30,7 +29,6 @@ final class CheckSessionVersion implements MiddlewareInterface {
             return $next();
         }
 
-        $cookieName = session_name();
         $cookie = session_get_cookie_params();
 
         $_SESSION = [];
@@ -39,7 +37,7 @@ final class CheckSessionVersion implements MiddlewareInterface {
             throw new RuntimeException('Failed to destroy the session.');
         }
 
-        setcookie($cookieName, '', [
+        setcookie(session_name(), '', [
             'expires' => time() - 3600,
             'path' => $cookie['path'],
             'domain' => $cookie['domain'],
@@ -48,21 +46,18 @@ final class CheckSessionVersion implements MiddlewareInterface {
             'samesite' => $cookie['samesite'],
         ]);
 
-
-        $payload = $app->helper->payload(
+        $responsePayload = $app->helper->responsePayload(
             status: 401,
             message: 'Your session has ended. Please log in again.',
             title: 'Login Required',
             additional: [
-                'action' => [
-                    'label' => 'Login',
-                    'url' => '/admin/user/login'
-                ]
+                'hint' => 'You must be logged in to view the page.',
+                'action' => ['label' => 'Login', 'url' => '/admin/user/login']
             ]
         );
 
         $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 
-        return $app->error($path, $payload);
+        return $app->error($path, $responsePayload);
     }
 }

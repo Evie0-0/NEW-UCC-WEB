@@ -12,18 +12,17 @@ final class UserRepository {
         private readonly PDO $connection
     ) {}
 
-    public function getSessionState(int $id): array|false {
+    public function getSessionVersionById(int $id): array|false {
         $query = 'SELECT active, session_version
             FROM users
             WHERE id = ?';
-
         $statement = $this->connection->prepare($query);
         $statement->execute([$id]);
 
         return $statement->fetch();
     }
 
-    public function getItemByUsername(string $username): array|false {
+    public function getActiveByUsername(string $username): array|false {
         $query = 'SELECT * FROM users
             WHERE username = ?
             AND active = 1';

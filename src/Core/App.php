@@ -7,7 +7,7 @@ use Helpers\Helper;
 use PDO;
 
 final class App {
-    private ?PDO $conn = null;
+    private ?PDO $connection = null;
     private ?ViewRenderer $renderer = null;
 
     public function __construct(
@@ -15,8 +15,8 @@ final class App {
         public readonly Helper $helper = new Helper()
     ) {}
 
-    public function db(): PDO {
-        return $this->conn ??= (new Database($this->config['database']))->connect();
+    public function connection(): PDO {
+        return $this->connection ??= (new Database($this->config['database']))->connection();
     }
 
     public function maintenanceMessage(): ?string {
@@ -25,31 +25,31 @@ final class App {
         return $maintenance['enabled'] ? $maintenance['message'] : null;
     }
 
-    public function page(string $view, array $payload): array {
-        $payload['site'] = array_replace($this->config['app']['site'], $payload['site'] ?? []);
+    public function page(string $view, array $responsePayload): array {
+        $responsePayload['site'] = array_replace($this->config['app']['site'], $responsePayload['site'] ?? []);
 
         $this->renderer ??= new ViewRenderer(BASE_PATH, $this->helper);
 
         return [
-            'status' => $payload['result']['status'],
+            'status' => $responsePayload['result']['status'],
             'headers' => ['Content-Type' => 'text/html; charset=UTF-8'],
-            'body' => $this->renderer->render($view, $payload)
+            'body' => $this->renderer->render($view, $responsePayload)
         ];
     }
 
-    public function json(array $payload): array {
+    public function json(array $responsePayload): array {
         return [
-            'status' => $payload['result']['status'],
+            'status' => $responsePayload['result']['status'],
             'headers' => ['Content-Type' => 'application/json'],
-            'body' => json_encode($payload, JSON_THROW_ON_ERROR)
+            'body' => json_encode($responsePayload, JSON_THROW_ON_ERROR)
         ];
     }
 
-    public function error(string $path, array $payload): array {
+    public function error(string $path, array $responsePayload): array {
         if (str_starts_with($path, '/api/')) {
-            return $this->json($payload);
+            return $this->json($responsePayload);
         }
 
-        return $this->page('status', $payload);
+        return $this->page('status', $responsePayload);
     }
 }

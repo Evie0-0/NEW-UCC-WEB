@@ -22,10 +22,10 @@ final class UserService {
     ) {}
 
     public function login(string $username, string $password): array {
-        $storedUser = $this->repository->getItemByUsername(username: $username);
+        $storedUser = $this->repository->getActiveByUsername(username: $username);
 
         if ($storedUser === false || !password_verify($password, $storedUser['password'])) {
-            return $this->helper->payload(
+            return $this->helper->responsePayload(
                 status: 404,
                 message: 'Invalid username or password.',
                 title: 'Login Failed',
@@ -64,6 +64,7 @@ final class UserService {
         $_SESSION['user'] = [
             'id' => $userId,
             'username' => $storedUser['username'],
+            'email' => $storedUser['email'],
             'role' => $storedUser['role'],
             'session_version' => (int) $storedUser['session_version']
         ];
@@ -72,7 +73,7 @@ final class UserService {
             throw new RuntimeException('Failed to save the login session.');
         }
 
-        return $this->helper->payload(
+        return $this->helper->responsePayload(
             status: 200,
             message: 'You are now logged in.',
             title: 'Logged In Successfully',
@@ -112,7 +113,7 @@ final class UserService {
             $this->helper->errorLog($e);
         }
 
-        return $this->helper->payload(
+        return $this->helper->responsePayload(
             status: 200,
             message: 'You have been logged out.',
             title: 'Logged Out',

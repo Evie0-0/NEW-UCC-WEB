@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 <!DOCTYPE html>
 <html lang="en">
-    <?= $this->partial('admin', 'head', $data) ?>
+    <?= $this->render('admin/partials/head', $data) ?>
 <body>
-    <?= $this->partial('admin', 'header', $data) ?>
-    <?= $this->partial('admin', 'sidebar', $data) ?>
+    <?= $this->render('admin/partials/header', $data) ?>
+    <?= $this->render('admin/partials/sidebar', $data) ?>
 
     <main>
-        <form id="form" method="get" action="/api/audit/filter">
+        <form id="form" method="get">
             <div>
                 <label for="query">Search</label>
                 <input type="search" id="query" name="q">

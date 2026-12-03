@@ -1,7 +1,12 @@
 export async function api(url, options) {
     const response = await fetch(url, options);
+    const { result } = await response.clone().json();
 
-    if (response.status == 401) {
+    if (!response.ok || !result.success) {
+        showResult(result, 'OK');
+    }
+
+    if (response.status === 401) {
         window.location.replace('/admin/user/login');
     }
 

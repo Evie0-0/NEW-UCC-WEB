@@ -45,25 +45,25 @@ final  class Router {
         $methods = $this->routes[$path] ?? null;
 
         if ($methods === null) {
-            $payload = $app->helper->payload(
+            $responsePayload = $app->helper->responsePayload(
                 status: 404,
                 message: 'The requested resource could not be found.',
                 title: 'Not Found'
             );
 
-            return $app->error($path, $payload);
+            return $app->error($path, $responsePayload);
         }
 
         $route = $methods[$method] ?? null;
 
         if ($route === null) {
-            $payload = $app->helper->payload(
+            $responsePayload = $app->helper->responsePayload(
                 status: 405,
                 message: 'The requested HTTP method is not allowed.',
                 title: 'Method Not Allowed'
             );
 
-            $response = $app->error($path, $payload);
+            $response = $app->error($path, $responsePayload);
             $response['headers']['Allow'] = implode(', ', array_keys($methods));
 
             return $response;

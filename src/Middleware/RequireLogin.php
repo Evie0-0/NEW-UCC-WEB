@@ -18,21 +18,18 @@ final class RequireLogin implements MiddlewareInterface {
             return $next();
         }
 
-        $payload = $app->helper->payload(
+        $responsePayload = $app->helper->responsePayload(
             status: 401,
-            message: 'Please sign in to continue.',
-            title: 'Sign-In Required',
+            message: 'Please log in to continue.',
+            title: 'Login Required',
             additional: [
-                'hint' => 'You must be signed in to view this page.',
-                'action' => [
-                    'label' => 'Login',
-                    'url' => '/admin/user/login',
-                ]
+                'hint' => 'You must be logged in to view this page.',
+                'action' => ['label' => 'Login', 'url' => '/admin/user/login']
             ]
         );
 
         $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 
-        return $app->error($path, $payload);
+        return $app->error($path, $responsePayload);
     }
 }

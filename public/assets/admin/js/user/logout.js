@@ -1,56 +1,52 @@
-import { api, showChoice, showResult } from '../helper.js';
+import { api, showChoice, showResult } from '../../../helper.js';
 import { logoutChannel } from './logout-channel.js';
 
 const form = document.getElementById('form');
-const cancelBtn = document.getElementById('cancel-btn');
-const logoutBtn = document.getElementById('logout-btn');
+const cancelLink = document.getElementById('cancel-link');
+const cancelHref = cancelLink.getAttribute('href');
+const logoutButton = document.getElementById('logout-btn');
 
 async function logout() {
     const fields = new FormData(form);
-    cancelBtn.disabled = true;
-    logoutBtn.disabled = true;
-
+    cancelLink.removeAttribute('href');
+    logoutButton.disabled = true;
     let retry = false;
 
     try {
-        const response = await api(form.action, {
-            method: form.method,
+        const response = await api('/api/user/logout', {
+            method: 'POST',
             headers: { 'Csrf-Token': fields.get('csrf_token') }
         });
-
         const { result, redirect } = await response.json();
 
-        if (!result.success) {
-            await showResult(result, 'OK');
+        if (!response.ok || !result.success) {
             return;
         }
 
-        logoutChannel.postMessage('logout-success');
-
-        await showResult(result, 'OK', 3000);
+        logoutChannel.postMessage({ type: 'logout-success' });
+        await showResult({
+            title: 'Logged Out',
+            message: 'You logged out in another tab.'
+        }, 'OK', 3000);
         window.location.replace(redirect);
     } catch {
         retry = await showChoice(
             'Something Went Wrong',
-            'An unexpected error occurred. Would you like to try again?',
+            'Unable to log out. Would you like to try again?',
             'Retry',
             'OK'
         );
     } finally {
-        cancelBtn.disabled = false;
-        logoutBtn.disabled = false;
+        cancelLink.setAttribute('href', cancelHref);
+        logoutButton.disabled = false;
     }
 
     if (retry) {
-        form.requestSubmit();
+        logout();
     }
 }
 
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
     event.preventDefault();
     logout();
-});
-
-cancelBtn.addEventListener('click', () => {
-    window.location.href = '/admin/';
 });

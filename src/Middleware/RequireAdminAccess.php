@@ -15,15 +15,15 @@ final class RequireAdminAccess implements MiddlewareInterface {
             return $next();
         }
 
-        $payload = $app->helper->payload(
+        $responsePayload = $app->helper->responsePayload(
             status: 403,
-            message: 'Your account does not have permission to access this page.',
+            message: 'Your account does not have the permission to access this page.',
             title: 'Access Denied',
             additional: ['hint' => 'If you need access, contact your administrator.']
         );
 
         $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 
-        return $app->error($path, $payload);
+        return $app->error($path, $responsePayload);
     }
 }

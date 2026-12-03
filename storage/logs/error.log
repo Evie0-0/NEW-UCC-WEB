@@ -106,3 +106,19 @@
 [01-Dec-2026 04:16:59 Asia/Manila] [Error] Undefined constant "Services\trua" | UserService.php:131
 [01-Dec-2026 04:17:08 Asia/Manila] [Error] Undefined constant "Services\trua" | UserService.php:131
 [01-Dec-2026 04:57:24 Asia/Manila] [TypeError] Cannot access offset of type string on string | UserService.php:227
+[02-Dec-2026 21:28:04 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | login.php:7
+[02-Dec-2026 21:28:04 Asia/Manila] PHP Fatal error:  Uncaught Error: Call to undefined method Helpers\Helper::payload() in /home/mky/Documents/cur_projects/ucc_cms/public/index.php:42
+Stack trace:
+#0 {main}
+  thrown in /home/mky/Documents/cur_projects/ucc_cms/public/index.php on line 42
+[03-Dec-2026 04:30:00 Asia/Manila] [Error] Call to undefined method Helpers\Helper::payload() | PageController.php:108
+[03-Dec-2026 04:30:02 Asia/Manila] [Error] Call to undefined method Helpers\Helper::payload() | PageController.php:108
+[03-Dec-2026 04:30:04 Asia/Manila] [Error] Call to undefined method Helpers\Helper::payload() | PageController.php:108
+[03-Dec-2026 04:30:48 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:7
+[03-Dec-2026 04:31:11 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:7
+[03-Dec-2026 04:31:12 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:7
+[03-Dec-2026 04:31:12 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:7
+[03-Dec-2026 04:31:13 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:7
+[03-Dec-2026 04:31:13 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:7
+[03-Dec-2026 04:31:55 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:9
+[03-Dec-2026 04:39:45 Asia/Manila] [Error] Call to undefined method Helpers\Helper::payload() | PageController.php:32

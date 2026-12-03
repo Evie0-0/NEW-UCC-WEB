@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-$titleSuffix = $data['site']['admin_title_suffix'] ?? '';
 $pageTitle = $data['site']['page_title'] ?? '';
-$title = $pageTitle . ' | ' . $titleSuffix;
+$titleSuffix = $data['site']['admin_title_suffix'] ?? null;
+$title = $pageTitle . (is_string($titleSuffix) ? (' | ' . $titleSuffix) : '');
 $files = $data['files'] ?? [];
 ?>
 

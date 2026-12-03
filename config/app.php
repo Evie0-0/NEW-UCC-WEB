@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 $env = $_ENV['APP_ENV'] ?? 'production';
-
 $allowedEnvironments = [
     'development',
     'production',

@@ -17,7 +17,8 @@ final class Helper {
         ));
     }
 
-    public function payload(int $status, string $message, string $title, mixed $data = null, array $additional = []): array {
+    public function responsePayload(int $status, string $message, string $title, mixed $data = null, array $additional = []):
+        array {
         return [
             'result' => [
                 'success' => $status >= 200 && $status < 300,
@@ -55,6 +56,18 @@ final class Helper {
 
         return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }
+
+    public function isValidDateTime(mixed $value): bool {
+        $pattern = '/\A([0-9]{4}-[0-9]{2}-[0-9]{2})T' . '(?:[01][0-9]|2[0-3]):[0-5][0-9]\z/';
+
+        if (!is_string($value) || preg_match($pattern, $value, $parts) !== 1) {
+            return false;
+        }
+
+        return $this->isValidDate($parts[1]);
+    }
+
+    /*
     public function validateImages(mixed $images): array {
         $images ??= ['error' => [], 'tmp_name' => []];
 
@@ -115,4 +128,5 @@ final class Helper {
             data: $imageIndices
         );
     }
+    */
 }

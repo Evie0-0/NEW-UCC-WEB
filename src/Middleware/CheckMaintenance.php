@@ -15,15 +15,15 @@ final class CheckMaintenance implements MiddlewareInterface {
             return $next();
         }
 
-        $payload = $app->helper->payload(
+        $responsePayload = $app->helper->responsePayload(
             status: 503,
             message: $message,
-            title: 'Down for maintenance',
-            additional: ['hint' => 'Refresh this page to check availability.']
+            title: 'Currently down for maintenance',
+            additional: ['hint' => 'Refresh the page to check availability.']
         );
 
         $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 
-        return $app->error($path, $payload);
+        return $app->error($path, $responsePayload);
     }
 }

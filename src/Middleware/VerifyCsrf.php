@@ -22,7 +22,7 @@ final class VerifyCsrf implements MiddlewareInterface {
             return $next();
         }
 
-        $payload = $app->helper->payload(
+        $responsePayload = $app->helper->responsePayload(
             status: 403,
             message: 'Please reload the page and try again.',
             title: 'Request Verification Failed',
@@ -31,6 +31,6 @@ final class VerifyCsrf implements MiddlewareInterface {
 
         $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 
-        return $app->error($path, $payload);
+        return $app->error($path, $responsePayload);
     }
 }

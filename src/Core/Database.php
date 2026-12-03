@@ -6,16 +6,15 @@ namespace Core;
 use PDO;
 
 final class Database {
-    private ?PDO $conn = null;
+    private ?PDO $connection = null;
 
-    /**
-     * @param array<string, mixed> $config
-     */
-    public function __construct(private readonly array $config) {}
+    public function __construct(
+        private readonly array $config
+    ) {}
 
-    public function connect(): PDO {
-        if ($this->conn !== null) {
-            return $this->conn;
+    public function connection(): PDO {
+        if ($this->connection !== null) {
+            return $this->connection;
         }
 
         $dsn = sprintf(
@@ -26,13 +25,13 @@ final class Database {
             $this->config['charset'] ?? 'utf8mb4'
         );
 
-        $this->conn = new PDO(
+        $this->connection = new PDO(
             $dsn,
             $this->config['username'],
             $this->config['password'],
             $this->config['options']
         );
 
-        return $this->conn;
+        return $this->connection;
     }
 }

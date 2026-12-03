@@ -4,65 +4,43 @@ declare(strict_types=1);
 namespace Controllers;
 
 use Core\App;
-use Repositories\AuditLogRepository;
-use Services\AuditLogService;
 
 final class PageController {
     public function adminUserLogin(App $app): array {
-        $token = $_SESSION['csrf_token'] ?? null;
-
-        if (!is_string($token) || $token === '') {
-            $token = bin2hex(random_bytes(32));
-            $_SESSION['csrf_token'] = $token;
-        }
-
-        return $app->page('admin/user/login', $app->helper->payload(
+        return $app->page('admin/user/login', $app->helper->responsePayload(
             status: 200,
             message: '',
             title: '',
             additional: [
                 'site' => ['page_title' => 'Login'],
-                'files' => [
-                    'js' => ['admin/js/user/login.js']
-                ],
-                'csrf_token' => $token
+                'files' => ['js' => ['admin/js/user/login.js']],
+                'csrf_token' => $this->getCsrfToken()
             ]
         ));
     }
 
     public function adminUserLogout(App $app): array {
-        $token = $_SESSION['csrf_token'] ?? null;
-
-        if (!is_string($token) || $token === '') {
-            $token = bin2hex(random_bytes(32));
-            $_SESSION['csrf_token'] = $token;
-        }
-
-        return $app->page('admin/user/logout', $app->helper->payload(
+        return $app->page('admin/user/logout', $app->helper->responsePayload(
             status: 200,
             message: '',
             title: '',
             additional: [
                 'site' => ['page_title' => 'Log Out'],
-                'files' => [
-                    'js' => ['admin/js/user/logout.js']
-                ],
-                'csrf_token' => $token
+                'files' => ['js' => ['admin/js/user/logout.js']],
+                'csrf_token' => $this->getCsrfToken()
             ]
         ));
     }
 
     public function adminAuditLogIndex(App $app): array {
-        return $app->page('admin/audit-log/index', $app->helper->payload(
+        return $app->page('admin/audit-log/index', $app->helper->responsePayload(
             status: 200,
             message: '',
             title: '',
             additional: [
                 'site' => ['page_title' => 'Audit Log'],
-                'user' => $_SESSION['user'],
-                'files' => [
-                    'js' => ['admin/js/audit-log/filter.js']
-                ]
+                'files' => ['js' => ['admin/js/audit-log/index.js']],
+                'user' => $this->getUserInformation()
             ]
         ));
     }
@@ -113,17 +91,30 @@ final class PageController {
         ));
     }
 
-
-
     public function adminDashboard(App $app): array {
-        return $app->page('admin/dashboard', $app->helper->payload(
+        return $app->page('admin/dashboard', $app->helper->responsePayload(
             status: 200,
             message: '',
             title: '',
             additional: [
                 'site' => ['page_title' => 'Dashboard'],
-                'user' => $_SESSION['user']
+                'user' => $this->getUserInformation()
             ]
         ));
+    }
+
+    private function getUserInformation(): array {
+        return $_SESSION['user'] ?? [];
+    }
+
+    private function getCsrfToken(): string {
+        $token = $_SESSION['csrf_token'] ?? null;
+
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $_SESSION['csrf_token'] = $token;
+        }
+
+        return $token;
     }
 }

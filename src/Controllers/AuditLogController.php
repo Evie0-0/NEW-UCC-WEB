@@ -9,7 +9,7 @@ use Services\AuditLogService;
 
 final class AuditLogController {
     public function actions(App $app): array {
-        $service = new AuditLogService(new AuditLogRepository($app->db()), $app->helper);
+        $service = new AuditLogService(new AuditLogRepository($app->connection()), $app->helper);
 
         return $app->json($service->actions());
     }

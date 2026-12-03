@@ -8,24 +8,35 @@ use Repositories\AuditLogRepository;
 use Repositories\UserRepository;
 use Services\AuditLogService;
 use Services\UserService;
+use stdClass;
 
 final class UserController {
     public function login(App $app): array {
-        $username = $_POST['username'] ?? null;
-        $password = $_POST['password'] ?? null;
+        $bodyJson = $_POST['body'] ?? null;
+        $body = is_string($bodyJson) ? json_decode($bodyJson) : null;
 
-        if (!is_string($username) || !is_string($password)) {
-            return $app->json($app->helper->payload(
+        if (!($body instanceof stdClass)) {
+            return $app->json($app->helper->responsePayload(
+              status: 422,
+              message: 'Submit the login details as a valid JSON object.',
+              title: 'Invalid Login Details'
+            ));
+        }
+
+        $username = $body->username ?? null;
+
+        if (!is_string($username)) {
+            return $app->json($app->helper->responsePayload(
                 status: 422,
-                message: 'Username or password must be a text.',
-                title: 'Invalid Login Details'
+                message: 'Username must be a text.',
+                title: 'Invalid Username'
             ));
         }
 
         $username = trim($username);
 
         if ($username === '') {
-            return $app->json($app->helper->payload(
+            return $app->json($app->helper->responsePayload(
                 status: 422,
                 message: 'Username cannot be empty.',
                 title: 'Invalid Username'
@@ -33,35 +44,42 @@ final class UserController {
         }
 
         if (mb_strlen($username, 'UTF-8') > 50) {
-            return $app->json($app->helper->payload(
+            return $app->json($app->helper->responsePayload(
                 status: 422,
                 message: 'Username cannot exceed 50 characters.',
                 title: 'Invalid Username'
             ));
         }
 
+        $password = $body->password ?? null;
+
+        if (!is_string($password)) {
+            return $app->json($app->helper->responsePayload(
+                status: 422,
+                message: 'Password must be a text.',
+                title: 'Invalid Password'
+            ));
+        }
+
         if ($password === '') {
-            return $app->json($app->helper->payload(
+            return $app->json($app->helper->responsePayload(
                 status: 422,
                 message: 'Password cannot be empty.',
                 title: 'Invalid Password'
             ));
         }
 
-        $pdo = $app->db();
-        $auditLogService = new AuditLogService(new AuditLogRepository($pdo), $app->helper);
-        $service = new UserService(new UserRepository($pdo), $auditLogService, $pdo, $app->helper);
+        $connection = $app->connection();
+        $auditLogService = new AuditLogService(new AuditLogRepository($connection), $app->helper);
+        $service = new UserService(new UserRepository($connection), $auditLogService, $connection, $app->helper);
 
-        return $app->json($service->login(
-            username: $username,
-            password: $password
-        ));
+        return $app->json($service->login(username: $username, password: $password));
     }
 
     public function logout(App $app): array {
-        $pdo = $app->db();
-        $auditLogService = new AuditLogService(new AuditLogRepository($pdo), $app->helper);
-        $service = new UserService(new UserRepository($pdo), $auditLogService, $pdo, $app->helper);
+        $connection = $app->connection();
+        $auditLogService = new AuditLogService(new AuditLogRepository($connection), $app->helper);
+        $service = new UserService(new UserRepository($connection), $auditLogService, $connection, $app->helper);
 
         return $app->json($service->logout());
     }

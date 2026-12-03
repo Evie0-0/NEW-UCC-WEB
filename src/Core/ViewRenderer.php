@@ -14,16 +14,12 @@ final class ViewRenderer {
         private readonly Helper $helper
     ) {}
 
-    public function render(string $view, array $payload): string {
-        return $this->getContent($view, $payload);
-    }
-
-    public function partial(string $type, string $view, array $payload): string {
-        return $this->getContent($type . '/partials/' . $view, $payload);
+    public function render(string $view, array $responsePayload): string {
+        return $this->getContent($view, $responsePayload);
     }
 
     public function asset(string $path): string {
-        return '/assets/' . ltrim($path, '/');
+        return '/assets/' . $path;
     }
 
     // Changed responsedata into data for easy access for pages

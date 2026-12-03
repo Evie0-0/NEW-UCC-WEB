@@ -9,8 +9,6 @@ $role = $data['user']['role'] ?? '';
 <header>
     <h1><?= $this->helper->escape($pageTitle) ?></h1>
     <p>
-        <?= $this->helper->escape($username) ?>
-        -
-        <?= $this->helper->escape($role) ?>
+        <?= $this->helper->escape($username) ?> - <?= $this->helper->escape($role) ?>
     </p>
 </header>

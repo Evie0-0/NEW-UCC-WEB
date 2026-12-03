@@ -19,9 +19,9 @@ final class AuditLogRepository {
         $statement->execute([$action, $description, $entityType, $entityId, $actorId]);
     }
 
-    public function getItemsUniqueActions(): array {
+    public function getDistinctActions(): array {
         $query = 'SELECT DISTINCT action FROM audit_logs
-            ORDER BY action ASC';
+            ORDER BY action ASC, id ASC';
         $statement = $this->connection->query($query);
 
         return $statement->fetchAll(PDO::FETCH_COLUMN);

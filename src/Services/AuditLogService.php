@@ -35,11 +35,11 @@ final class AuditLogService {
         }
 
         if ($this->helper->filterInt($entityId, 1) === false) {
-            throw new InvalidArgumentException('Entity ID must be at least 1.');
+            throw new InvalidArgumentException('Entity ID must be a whole number 1 or greater.');
         }
 
         if ($this->helper->filterInt($actorId, 1) === false) {
-            throw new InvalidArgumentException('Actor User ID must be at least 1.');
+            throw new InvalidArgumentException('Actor User ID must be a whole number 1 or greater.');
         }
 
         $this->repository->insert(
@@ -52,11 +52,11 @@ final class AuditLogService {
     }
 
     public function actions(): array {
-        return $this->helper->payload(
+        return $this->helper->responsePayload(
             status: 200,
-            message: 'Audit actions loaded.',
+            message: 'Audit actions fetched.',
             title: 'Audit Actions',
-            data: $this->repository->getItemsUniqueActions()
+            data: $this->repository->getDistinctActions()
         );
     }
 
