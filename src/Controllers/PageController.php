@@ -19,6 +19,18 @@ final class PageController {
         ));
     }
 
+    public function adminDashboard(App $app): array {
+        return $app->page('admin/dashboard', $app->helper->responsePayload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Dashboard'],
+                'user' => $this->getUserInformation()
+            ]
+        ));
+    }
+
     public function adminUserLogout(App $app): array {
         return $app->page('admin/user/logout', $app->helper->responsePayload(
             status: 200,
@@ -91,17 +103,6 @@ final class PageController {
         ));
     }
 
-    public function adminDashboard(App $app): array {
-        return $app->page('admin/dashboard', $app->helper->responsePayload(
-            status: 200,
-            message: '',
-            title: '',
-            additional: [
-                'site' => ['page_title' => 'Dashboard'],
-                'user' => $this->getUserInformation()
-            ]
-        ));
-    }
 
     private function getUserInformation(): array {
         return $_SESSION['user'] ?? [];

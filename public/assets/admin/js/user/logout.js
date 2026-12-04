@@ -3,17 +3,18 @@ import { logoutChannel } from './logout-channel.js';
 
 const form = document.getElementById('form');
 const cancelLink = document.getElementById('cancel-link');
-const cancelHref = cancelLink.getAttribute('href');
 const logoutButton = document.getElementById('logout-btn');
 
 async function logout() {
-    const fields = new FormData(form);
+    const cancelHref = cancelLink.getAttribute('href');
     cancelLink.removeAttribute('href');
-    logoutButton.disabled = true;
+    logoutButton.disabled = false;
     let retry = false;
 
     try {
-        const response = await api('/api/user/logout', {
+        const fields = new FormData(form);
+
+        const response = await api(`/api/user/logout`, {
             method: 'POST',
             headers: { 'Csrf-Token': fields.get('csrf_token') }
         });
@@ -32,7 +33,7 @@ async function logout() {
     } catch {
         retry = await showChoice(
             'Something Went Wrong',
-            'Unable to log out. Would you like to try again?',
+            'Unable to log out. Would you like to try again?.',
             'Retry',
             'OK'
         );

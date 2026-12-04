@@ -5,6 +5,7 @@ namespace Services;
 
 use Helpers\Helper;
 use PDO;
+use Repositories\AuditLogRepository;
 use Repositories\UserRepository;
 use RuntimeException;
 use Throwable;
@@ -16,7 +17,6 @@ final class UserService {
 
     public function __construct(
         private readonly UserRepository $repository,
-        private readonly AuditLogService $auditLogService,
         private readonly PDO $connection,
         private readonly Helper $helper
     ) {}
@@ -39,12 +39,17 @@ final class UserService {
 
         $userId = (int) $storedUser['id'];
 
+        $auditLogService = new AuditLogService(
+            repository: new AuditLogRepository(connection: $this->connection),
+            helper: $this->helper
+        );
+
         $this->connection->beginTransaction();
 
         try {
             $this->repository->updateLastLoggedIn(id: $userId);
 
-            $this->auditLogService->record(
+            $auditLogService->record(
                 action: 'Login',
                 description: 'User logged in.',
                 entityType: 'User',
@@ -101,8 +106,13 @@ final class UserService {
             'samesite' => $cookie['samesite']
         ]);
 
+        $auditLogService = new AuditLogService(
+            repository: new AuditLogRepository(connection: $this->connection),
+            helper: $this->helper
+        );
+
         try {
-            $this->auditLogService->record(
+            $auditLogService->record(
                 action: 'Logout',
                 description: 'User logged out.',
                 entityType: 'User',

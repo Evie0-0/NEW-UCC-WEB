@@ -70,16 +70,22 @@ final class UserController {
         }
 
         $connection = $app->connection();
-        $auditLogService = new AuditLogService(new AuditLogRepository($connection), $app->helper);
-        $service = new UserService(new UserRepository($connection), $auditLogService, $connection, $app->helper);
+        $service = new UserService(
+            repository: new UserRepository(connection: $connection),
+            connection: $connection,
+            helper: $app->helper
+        );
 
         return $app->json($service->login(username: $username, password: $password));
     }
 
     public function logout(App $app): array {
         $connection = $app->connection();
-        $auditLogService = new AuditLogService(new AuditLogRepository($connection), $app->helper);
-        $service = new UserService(new UserRepository($connection), $auditLogService, $connection, $app->helper);
+        $service = new UserService(
+            repository: new UserRepository(connection: $connection),
+            connection: $connection,
+            helper: $app->helper
+        );
 
         return $app->json($service->logout());
     }

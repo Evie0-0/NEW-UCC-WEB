@@ -12,16 +12,16 @@ if (!in_array($env, $allowedEnvironments, true)) {
 }
 
 return [
-    'name' => $ENV['APP_NAME'] ?? 'University of Caloocan City',
+    'name' => 'University of Caloocan City',
     'base_path' => $_ENV['APP_BASE_PATH'] ?? '',
     'site' => [
-        'public_title_suffix' => $_ENV['APP_PUBLIC_TITLE_SUFFIX'] ?? $_ENV['APP_NAME'] ?? 'University of Caloocan City',
-        'admin_title_suffix' => $_ENV['APP_ADMIN_TITLE_SUFFIX'] ?? $_ENV['APP_NAME'] ?? 'Content Management System',
+        'public_title_suffix' => 'University of Caloocan City',
+        'admin_title_suffix' => 'Content Management System',
     ],
     'env' => $env,
     'debug' => $env === 'development'
         && filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOL),
-    'timezone' => $_ENV['APP_TIMEZONE'] ?? 'Asia/Manila',
+    'timezone' => 'Asia/Manila',
     'maintenance' => [
         'enabled' => filter_var($_ENV['APP_MAINTENANCE'] ?? false, FILTER_VALIDATE_BOOL),
         'message' => 'The website is currently under maintenance. Please try again later.'

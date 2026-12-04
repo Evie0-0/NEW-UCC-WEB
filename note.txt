@@ -1,5 +1,0 @@
-Do frontend for:
-Login
-Logout
-Show Choie (dialog from helper.js)
-Show Alert (dialog from helper.js)
