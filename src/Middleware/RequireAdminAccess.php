@@ -19,7 +19,7 @@ final class RequireAdminAccess implements MiddlewareInterface {
             status: 403,
             message: 'Your account does not have the permission to access this page.',
             title: 'Access Denied',
-            additional: ['hint' => 'If you need access, contact your administrator.']
+            additional: ['guide' => 'If you still need access, please contact your system administrator for assistance.']
         );
 
         $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];

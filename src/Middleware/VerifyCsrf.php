@@ -26,7 +26,7 @@ final class VerifyCsrf implements MiddlewareInterface {
             status: 403,
             message: 'Please reload the page and try again.',
             title: 'Request Verification Failed',
-            additional: ['hint' => 'Refresh the page and try again.']
+            additional: ['guide' => 'Please refresh the page and try again.']
         );
 
         $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];

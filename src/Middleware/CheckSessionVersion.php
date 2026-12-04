@@ -51,7 +51,7 @@ final class CheckSessionVersion implements MiddlewareInterface {
             message: 'Your session has ended. Please log in again.',
             title: 'Login Required',
             additional: [
-                'hint' => 'You must be logged in to view the page.',
+                'guide' => 'You must be logged in to view the page.',
                 'action' => ['label' => 'Login', 'url' => '/admin/user/login']
             ]
         );

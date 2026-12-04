@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 $status = (string) ($data['result']['status'] ?? 500);
 $title = $data['result']['title'] ?? 'Internal Server Error';
+$message = $data['result']['message'] ?? 'Something unexpected went wrong.';
+$guide = $data['guide'] ?? 'Contact your administrator for more information.';
 ?>
 
 <!DOCTYPE html>
@@ -10,16 +12,14 @@ $title = $data['result']['title'] ?? 'Internal Server Error';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $this->helper->escape("$status - $title") ?></title>
+    <title>Error <?= $this->helper->escape($status) ?></title>
 </head>
 <body>
     <main>
         <h1><?= $this->helper->escape("$status - $title") ?></h1>
-        <p><?= $this->helper->escape($data['result']['message'] ?? 'Something unexpected happened.') ?></p>
+        <p><?= $this->helper->escape($message) ?></p>
 
-        <?php if (isset($data['hint']) && $data['hint'] !== ''): ?>
-            <p>Hint: <?= $this->helper->escape($data['hint']) ?></p>
-        <?php endif; ?>
+        <p>Guide: <?= $this->helper->escape($guide) ?></p>
 
         <?php if (isset($data['action']['url'], $data['action']['label'])): ?>
             <p>

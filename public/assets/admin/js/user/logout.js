@@ -25,10 +25,7 @@ async function logout() {
         }
 
         logoutChannel.postMessage({ type: 'logout-success' });
-        await showResult({
-            title: 'Logged Out',
-            message: 'You logged out in another tab.'
-        }, 'OK', 3000);
+        await showResult(result, 'OK', 3000);
         window.location.replace(redirect);
     } catch {
         retry = await showChoice(

@@ -42,7 +42,8 @@ try {
     $payload = $app->helper->responsePayload(
         status: 500,
         message: 'Something went wrong. Please try again later.',
-        title: 'Internal Server Error'
+        title: 'Internal Server Error',
+        additional: ['guide' => 'If the problem persists, please contact your system administrator for assistance.']
     );
 
     $path = explode('?', $uri, 2)[0];

@@ -19,7 +19,7 @@ final class CheckMaintenance implements MiddlewareInterface {
             status: 503,
             message: $message,
             title: 'Currently down for maintenance',
-            additional: ['hint' => 'Refresh the page to check availability.']
+            additional: ['guide' => 'Refresh the page to check for availability.']
         );
 
         $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];

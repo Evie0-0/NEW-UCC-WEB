@@ -1,0 +1,6 @@
+Do frontend for:
+
+login - /admin/user/login
+logout - /admin/user/logout
+dialogs - can be seen in helper.js
+status - called status.php
