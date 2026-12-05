@@ -7,8 +7,9 @@ use Controllers\UserController;
 use Core\Router;
 use Middleware\CheckMaintenance;
 use Middleware\CheckSessionVersion;
-use Middleware\RequireAdminAccess;
 use Middleware\RequireLogin;
+use Middleware\RequireRoleAccess;
+use Middleware\RequireSuperadminAccess;
 use Middleware\VerifyCsrf;
 
 return static function (Router $router): void {
@@ -22,13 +23,13 @@ return static function (Router $router): void {
             $router->group([RequireLogin::class], static function (Router $router): void {
                 $router->post('/api/user/logout', [UserController::class, 'logout']);
 
-                $router->group([RequireAdminAccess::class], static function (Router $router): void {
+                $router->group([RequireRoleAccess::class], static function (Router $router): void {
                     $router->post('/api/users/status', [UserController::class, 'changeStatus']);
                 });
             });
         });
 
-        $router->group([RequireLogin::class, RequireAdminAccess::class], static function (Router $router): void {
+        $router->group([RequireLogin::class, RequireSuperadminAccess::class], static function (Router $router): void {
             $router->get('/api/audit/actions', [AuditLogController::class, 'actions']);
             $router->get('/api/audit/filter', [AuditLogController::class, 'filter']);
             $router->get('/api/audit/preview', [AuditLogController::class, 'preview']);

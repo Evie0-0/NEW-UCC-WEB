@@ -19,7 +19,7 @@ $guide = $data['guide'] ?? 'Contact your administrator for more information.';
         <h1><?= $this->helper->escape("$status - $title") ?></h1>
         <p><?= $this->helper->escape($message) ?></p>
 
-        <p>Guide: <?= $this->helper->escape($guide) ?></p>
+        <p><small><?= $this->helper->escape($guide) ?></small></p>
 
         <?php if (isset($data['action']['url'], $data['action']['label'])): ?>
             <p>

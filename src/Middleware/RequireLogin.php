@@ -28,8 +28,6 @@ final class RequireLogin implements MiddlewareInterface {
             ]
         );
 
-        $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
-
-        return $app->error($path, $responsePayload);
+        return $app->error($_SERVER['REQUEST_URI'], $responsePayload);
     }
 }

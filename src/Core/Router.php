@@ -41,7 +41,7 @@ final  class Router {
     }
 
     public function dispatch(string $method, string $uri, App $app): array {
-        $path = $this->normalizePath($uri);
+        $path = $this->normalizePath(explode('?', $uri, 2)[0]);
         $methods = $this->routes[$path] ?? null;
 
         if ($methods === null) {
@@ -51,7 +51,7 @@ final  class Router {
                 title: 'Not Found'
             );
 
-            return $app->error($path, $responsePayload);
+            return $app->error($uri, $responsePayload);
         }
 
         $route = $methods[$method] ?? null;
@@ -63,7 +63,7 @@ final  class Router {
                 title: 'Method Not Allowed'
             );
 
-            $response = $app->error($path, $responsePayload);
+            $response = $app->error($uri, $responsePayload);
             $response['headers']['Allow'] = implode(', ', array_keys($methods));
 
             return $response;
@@ -89,8 +89,7 @@ final  class Router {
         return $next();
     }
 
-    private function normalizePath(string $uri): string {
-        $path = explode('?', $uri, 2)[0];
+    private function normalizePath(string $path): string {
         $lowercasePath = strtolower($path);
 
         if (str_ends_with($lowercasePath, '/index.php')) {

@@ -1,5 +1,5 @@
-export async function api(url, options) {
-    const response = await fetch(url, options);
+export async function api(endpoint, options) {
+    const response = await fetch(endpoint, options);
     const { result } = await response.clone().json();
 
     if (!response.ok || !result.success) {
@@ -91,6 +91,86 @@ export function showChoice(title, message, okLabel, cancelLabel) {
         document.body.append(dialog);
         dialog.showModal();
     });
+}
+
+
+let loadingIndicator;
+let activeLoads = 0;
+
+export function showLoading() {
+    if (!loadingIndicator) {
+        document.head.insertAdjacentHTML('beforeend', `
+            <style>
+                @media (prefers-reduced-motion: no-preference) {
+                    #loading-indicator svg {
+                        animation: loading-spin 0.9s linear infinite;
+                    }
+                }
+
+                @keyframes loading-spin {
+                    to { transform: rotate(360deg); }
+                }
+            </style>
+        `);
+
+        document.body.insertAdjacentHTML('beforeend', `
+            <div id="loading-indicator" role="status" hidden
+                style="position: fixed; top: 1rem; right: 1rem;
+                       z-index: 1000; pointer-events: none;">
+                <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                    <i data-lucide="loader-circle" aria-hidden="true"></i>
+                    Loading...
+                </span>
+            </div>
+        `);
+
+        loadingIndicator = document.getElementById('loading-indicator');
+
+        window.lucide?.createIcons({
+            root: loadingIndicator,
+            attrs: { width: '20', height: '20' }
+        });
+    }
+
+    activeLoads += 1;
+    loadingIndicator.hidden = false;
+}
+
+export function showPageDialog(currentPage, maxPage) {
+    const dialog = document.createElement('dialog');
+
+    dialog.innerHTML = `
+        <h4>Go to page</h4>
+
+        <form method="dialog">
+            <input type="number min="1" step="1" required autofocus>
+
+            <button type="submit" value="cancel" formnovalidate>Cancel</button>
+            <button type="submit" value="go">Go</button>
+        </form>
+    `;
+
+    const input = dialog.querySelector('input');
+    input.max = String(maxPage);
+    input.value = String(currentPage);
+
+    return new Promise((resolve) => {
+        dialog.addEventListener('close', () => {
+            const page = dialog.returnValue === 'go' ? input.valueAsNumber : null;
+            dialog.remove();
+            resolve(page);
+        }, { once: true });
+
+        document.body.append(dialog);
+        dialog.showModal();
+    });
+}
+
+export function hideLoading() {
+    if (activeLoads === 0) return;
+
+    activeLoads -= 1;
+    loadingIndicator.hidden = activeLoads === 0;
 }
 
 export function formatDateTime(value) {

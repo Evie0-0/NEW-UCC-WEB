@@ -122,3 +122,27 @@ Stack trace:
 [03-Dec-2026 04:31:13 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:7
 [03-Dec-2026 04:31:55 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::partial() | dashboard.php:9
 [03-Dec-2026 04:39:45 Asia/Manila] [Error] Call to undefined method Helpers\Helper::payload() | PageController.php:32
+[05-Dec-2026 04:13:24 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::url() | head.php:13
+[05-Dec-2026 04:13:25 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::url() | head.php:13
+[05-Dec-2026 04:13:25 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::url() | head.php:13
+[05-Dec-2026 04:13:25 Asia/Manila] [Error] Call to undefined method Core\ViewRenderer::url() | head.php:13
+[05-Dec-2026 05:14:53 Asia/Manila] [PDOException] SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'group FROM settings' at line 1 | App.php:28
+[05-Dec-2026 05:14:53 Asia/Manila] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'group FROM settings' at line 1 in /home/mky/Documents/cur_projects/ucc_cms/src/Core/App.php:28
+Stack trace:
+#0 /home/mky/Documents/cur_projects/ucc_cms/src/Core/App.php(28): PDO->query()
+#1 /home/mky/Documents/cur_projects/ucc_cms/src/Core/App.php(54): Core\App->settings()
+#2 /home/mky/Documents/cur_projects/ucc_cms/src/Core/App.php(82): Core\App->page()
+#3 /home/mky/Documents/cur_projects/ucc_cms/public/index.php(49): Core\App->error()
+#4 {main}
+  thrown in /home/mky/Documents/cur_projects/ucc_cms/src/Core/App.php on line 28
+[05-Dec-2026 06:35:33 Asia/Manila] PHP Warning:  Undefined array key "csrf_token" in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13
+[05-Dec-2026 06:35:33 Asia/Manila] [TypeError] Helpers\Helper::escape(): Argument #1 ($text) must be of type string, null given, called in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13 | Helper.php:34
+[05-Dec-2026 06:35:35 Asia/Manila] PHP Warning:  Undefined array key "csrf_token" in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13
+[05-Dec-2026 06:35:35 Asia/Manila] [TypeError] Helpers\Helper::escape(): Argument #1 ($text) must be of type string, null given, called in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13 | Helper.php:34
+[05-Dec-2026 06:35:35 Asia/Manila] PHP Warning:  Undefined array key "csrf_token" in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13
+[05-Dec-2026 06:35:35 Asia/Manila] [TypeError] Helpers\Helper::escape(): Argument #1 ($text) must be of type string, null given, called in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13 | Helper.php:34
+[05-Dec-2026 06:35:36 Asia/Manila] PHP Warning:  Undefined array key "csrf_token" in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13
+[05-Dec-2026 06:35:36 Asia/Manila] [TypeError] Helpers\Helper::escape(): Argument #1 ($text) must be of type string, null given, called in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13 | Helper.php:34
+[05-Dec-2026 06:37:36 Asia/Manila] PHP Warning:  Undefined array key "csrf_token" in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13
+[05-Dec-2026 06:37:36 Asia/Manila] [TypeError] Helpers\Helper::escape(): Argument #1 ($text) must be of type string, null given, called in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13 | Helper.php:34
+[05-Dec-2026 06:44:23 Asia/Manila] PHP Warning:  Undefined variable $csrfToken in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 153

@@ -12,6 +12,8 @@ $files = $data['files'] ?? [];
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $this->helper->escape($title) ?></title>
 
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
     <?php foreach ((array) ($files['css'] ?? []) as $path): ?>
         <link rel="stylesheet" href="<?= $this->helper->escape($this->asset($path)) ?>">
     <?php endforeach; ?>

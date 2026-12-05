@@ -1,4 +1,4 @@
-import { api, showChoice, showResult } from '../../../helper.js';
+import { api, hideLoading, showChoice, showLoading, showResult } from '../../../helper.js';
 
 // Format: [id]:[type]-[action]:[entityid]
 const loginChannel = new BroadcastChannel(`user:login`);
@@ -31,16 +31,20 @@ async function login() {
     try {
         const fields = new FormData(form);
         const requestBody = new FormData();
+
         requestBody.set('body', JSON.stringify({
             username: fields.get('username'),
             password: fields.get('password')
         }));
 
+        showLoading();
+
         const response = await api(`/api/user/login`, {
             method: 'POST',
             headers: { 'Csrf-Token': fields.get('csrf_token') },
             body: requestBody
-        });
+        }).finally(hideLoading);
+
         const { result, redo_password, redirect } = await response.json();
 
         if (!response.ok || !result.success) {

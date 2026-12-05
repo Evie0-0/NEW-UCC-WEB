@@ -1,4 +1,4 @@
-import { api, showChoice, showResult } from '../../../helper.js';
+import { api, hideLoading, showChoice, showLoading, showResult } from '../../../helper.js';
 import { logoutChannel } from './logout-channel.js';
 
 const form = document.getElementById('form');
@@ -14,10 +14,12 @@ async function logout() {
     try {
         const fields = new FormData(form);
 
+        showLoading();
+
         const response = await api(`/api/user/logout`, {
             method: 'POST',
             headers: { 'Csrf-Token': fields.get('csrf_token') }
-        });
+        }).finally(hideLoading);
         const { result, redirect } = await response.json();
 
         if (!response.ok || !result.success) {

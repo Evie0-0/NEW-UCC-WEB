@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
+// PHP pages or views runs in this class's scope
 final class ViewRenderer {
     public function __construct(
         private readonly string $basePath,
@@ -19,7 +20,7 @@ final class ViewRenderer {
     }
 
     public function asset(string $path): string {
-        return '/assets/' . $path;
+        return '/assets/' . ltrim($path, '/');
     }
 
     // Changed responsedata into data for easy access for pages
@@ -28,7 +29,7 @@ final class ViewRenderer {
             throw new InvalidArgumentException("Invalid view: {$view}.");
         }
 
-        $file = $this->basePath . '/resources/views/' . $view . '.php';
+        $file = $this->basePath . '/resources/views/' . ltrim($view, '/') . '.php';
 
         if (!is_file($file)) {
             throw new RuntimeException("View to render not found: {$view}");

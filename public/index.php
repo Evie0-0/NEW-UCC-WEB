@@ -46,8 +46,7 @@ try {
         additional: ['guide' => 'If the problem persists, please contact your system administrator for assistance.']
     );
 
-    $path = explode('?', $uri, 2)[0];
-    $response = $app->error($path, $payload);
+    $response = $app->error($uri, $payload);
 }
 
 http_response_code($response['status']);

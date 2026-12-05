@@ -1,4 +1,7 @@
-import { api, formatDateTime, showResult } from '../helper.js';
+import { showPageDialog } from '../../../helper.js';
+import { api, formatDateTime, showResult } from '../../../helper.js';
+
+await showPageDialog(1, 10);
 
 const form = document.getElementById('form');
 

@@ -31,6 +31,19 @@ final class PageController {
         ));
     }
 
+    public function adminSettings(App $app): array {
+        return $app->page('admin/settings', $app->helper->responsePayload(
+            status: 200,
+            message: '',
+            title: '',
+            additional: [
+                'site' => ['page_title' => 'Settings'],
+                'user' => $this->getUserInformation(),
+                'csrf_token' => $this->getCsrfToken()
+            ]
+        ));
+    }
+
     public function adminUserLogout(App $app): array {
         return $app->page('admin/user/logout', $app->helper->responsePayload(
             status: 200,

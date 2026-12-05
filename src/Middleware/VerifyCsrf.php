@@ -29,8 +29,6 @@ final class VerifyCsrf implements MiddlewareInterface {
             additional: ['guide' => 'Please refresh the page and try again.']
         );
 
-        $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
-
-        return $app->error($path, $responsePayload);
+        return $app->error($_SERVER['REQUEST_URI'], $responsePayload);
     }
 }
