@@ -20,6 +20,8 @@ declare(strict_types=1);
             <div>
                 <label for="password">Password</label>
                 <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+                <button type="button" id="toggle-password">[Visible]</button>
             </div>
 
             <button type="submit" id="login-btn">Login</button>

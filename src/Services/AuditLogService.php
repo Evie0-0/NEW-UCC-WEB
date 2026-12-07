@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use Repositories\AuditLogRepository;
 
 final class AuditLogService {
-    private const SORT_KEYS = ['added_asc', 'added_desc'];
+    private const SORT_KEYS = ['added_asc', 'added_desc', 'action_asc', 'action_desc'];
 
     public function __construct(
         private readonly AuditLogRepository $repository,
@@ -16,7 +16,7 @@ final class AuditLogService {
     ) {}
 
     public function record(string $action, string $description, string $entityType, int $entityId, int $actorId): void {
-        $action = trim($action);
+        $action = mb_strtolower(trim($action), 'UTF-8');
 
         if ($action === '') {
             throw new InvalidArgumentException('Action cannot be empty.');
@@ -51,18 +51,23 @@ final class AuditLogService {
         );
     }
 
-    public function actions(): array {
+    public function filterOptions(): array {
+        $dates = $this->repository->getDateRange();
+
         return $this->helper->responsePayload(
             status: 200,
             message: 'Audit actions fetched.',
             title: 'Audit Actions',
-            data: $this->repository->getDistinctActions()
+            data: [
+                'actions' => $this->repository->getDistinctActions(),
+                'defaults' => ['from' => $dates['min_date'] ?? '', 'to' => $dates['max_date'] ?? '']
+            ]
         );
     }
 
-    public function filter(string $search, string $action, string $sort, string $from, string $to, int $page): array {
-        if ($action !== 'all' && !in_array($action, $this->repository->getItemsUniqueActions(), true)) {
-            return $this->helper->payload(
+    public function entries(string $search, string $action, string $sort, string $from, string $to, int $page): array {
+        if ($action !== 'all' && !in_array($action, $this->repository->getDistinctActions())) {
+            return $this->helper->responsePayload(
                 status: 422,
                 message: 'Action is not a valid selection.',
                 title: 'Invalid Action'
@@ -70,7 +75,7 @@ final class AuditLogService {
         }
 
         if (!in_array($sort, self::SORT_KEYS, true)) {
-            return $this->helper->payload(
+            return $this->helper->responsePayload(
                 status: 422,
                 message: 'Sort is not a valid selection.',
                 title: 'Invalid Sort'
@@ -78,7 +83,7 @@ final class AuditLogService {
         }
 
         if ($from !== '' && $to !== '' && $from > $to) {
-            return $this->helper->payload(
+            return $this->helper->responsePayload(
                 status: 422,
                 message: 'From date must be on or before to date.',
                 title: 'Invalid Date'
@@ -86,18 +91,18 @@ final class AuditLogService {
         }
 
         if ($page < 1) {
-            return $this->helper->payload(
+            return $this->helper->responsePayload(
                 status: 422,
-                message: 'Page number must be 1 or higher.',
+                message: 'Page number must be a whole number of 1 or higher.',
                 title: 'Invalid Page Number'
             );
         }
 
-        $total = $this->repository->countFilteredItems($search, $action, $from, $to);
+        $total = $this->repository->countFilteredEntries($search, $action, $from, $to);
         $maxPage = max(1, (int) ceil($total / AuditLogRepository::PAGE_SIZE));
         $currentPage = min($page, $maxPage);
 
-        $storedAuditLogs = $this->repository->filterItems(
+        $storedAuditLogs = $this->repository->filterEntries(
             search: $search,
             action: $action,
             sort: $sort,
@@ -106,9 +111,9 @@ final class AuditLogService {
             page: $currentPage
         );
 
-        return $this->helper->payload(
+        return $this->helper->responsePayload(
             status: 200,
-            message: 'Audit logs loaded.',
+            message: 'Audit logs fetched.',
             title: 'Audit Logs',
             data: $storedAuditLogs,
             additional: [

@@ -1,4 +1,4 @@
-import { api, hideLoading, showChoice, showLoading, showResult } from '../../../helper.js';
+import { api, showChoice } from '../../../helper.js';
 
 // Format: [id]:[type]-[action]:[entityid]
 const loginChannel = new BroadcastChannel(`user:login`);
@@ -10,7 +10,6 @@ function confirmLeave(event) {
 
 async function finishLogin(result, redirect) {
     window.removeEventListener('beforeunload', confirmLeave);
-    await showResult(result, 'OK', 5000);
     window.location.replace(redirect);
 }
 
@@ -21,11 +20,25 @@ loginChannel.addEventListener('message', ({ data }) => {
 });
 
 const form = document.getElementById('form');
+const password = form.elements.namedItem('password');
+const togglePassword = document.getElementById('toggle-password');
+
+function togglePasswordVisibility(visible) {
+    password.type = visible ? 'text' : 'password';
+    togglePassword.textContent = visible ? '[Hidden]' : '[Visible]';
+}
+
+togglePassword.addEventListener('click', () => {
+    togglePasswordVisibility(password.type === 'password');
+});
+
 const loginButton = form.elements.namedItem('login-btn');
 const trackedFields = ['username', 'password'];
 
 async function login() {
     loginButton.disabled = true;
+    loginButton.textContent = 'Logging in...';
+    togglePasswordVisibility(false);
     let retry = false;
 
     try {
@@ -37,19 +50,16 @@ async function login() {
             password: fields.get('password')
         }));
 
-        showLoading();
-
         const response = await api(`/api/user/login`, {
             method: 'POST',
             headers: { 'Csrf-Token': fields.get('csrf_token') },
             body: requestBody
-        }).finally(hideLoading);
-
+        });
         const { result, redo_password, redirect } = await response.json();
 
         if (!response.ok || !result.success) {
             if (redo_password) {
-                form.elements.namedItem('password').value = '';
+                password.value = '';
             }
 
             return;
@@ -60,11 +70,12 @@ async function login() {
     } catch {
         retry = await showChoice(
             'Something Went Wrong',
-            'Unable to log in. Please try again.',
+            'Unable to log in. Would you like to try again?',
             'Retry',
             'Cancel'
         );
     } finally {
+        loginButton.textContent = 'Login';
         loginButton.disabled = false;
     }
 

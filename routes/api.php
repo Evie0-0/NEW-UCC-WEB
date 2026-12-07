@@ -30,8 +30,8 @@ return static function (Router $router): void {
         });
 
         $router->group([RequireLogin::class, RequireSuperadminAccess::class], static function (Router $router): void {
-            $router->get('/api/audit/actions', [AuditLogController::class, 'actions']);
-            $router->get('/api/audit/filter', [AuditLogController::class, 'filter']);
+            $router->get('/api/audit/filter-options', [AuditLogController::class, 'filterOptions']);
+            $router->get('/api/audit/entries', [AuditLogController::class, 'entries']);
             $router->get('/api/audit/preview', [AuditLogController::class, 'preview']);
             $router->get('/api/users/filter', [UserController::class, 'filter']);
             $router->get('/api/users/preview', [UserController::class, 'preview']);

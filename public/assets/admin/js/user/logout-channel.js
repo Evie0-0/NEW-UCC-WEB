@@ -1,4 +1,4 @@
-import { showResult } from '../../../helper.js';
+import { showMessage } from '../../../helper.js';
 
 export const logoutChannel = new BroadcastChannel(`user:logout`);
 
@@ -6,7 +6,7 @@ const loginPath = '/admin/user/login';
 
 logoutChannel.addEventListener('message', async ({ data }) => {
     if (data.type === 'logout-success' && window.location.pathname !== loginPath) {
-        await showResult({
+        await showMessage({
             title: 'Logged Out',
             message: 'You logged out in another tab.'
         }, 'OK', 3000);

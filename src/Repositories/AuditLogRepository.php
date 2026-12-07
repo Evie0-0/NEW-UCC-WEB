@@ -27,12 +27,22 @@ final class AuditLogRepository {
         return $statement->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    public function filterItems(string $search, string $action, string $sort, string $from, string $to, int $page): array {
-        [$query, $parameters] = $this->filteredItems($search, $action, $from, $to);
+    public function getDateRange(): array {
+        $query = 'SELECT DATE(MIN(created_at)) AS min_date, DATE(MAX(created_at)) AS max_date
+            FROM audit_logs';
+        $statement = $this->connection->query($query);
+
+        return $statement->fetch();
+    }
+
+    public function filterEntries(string $search, string $action, string $sort, string $from, string $to, int $page): array {
+        [$query, $parameters] = $this->buildEntryFilter($search, $action, $from, $to);
 
         $orderBy = match ($sort) {
             'added_asc' => 'a.created_at ASC, a.id ASC',
-            'added_desc' => 'a.created_at DESC, a.id ASC'
+            'added_desc' => 'a.created_at DESC, a.id ASC',
+            'action_asc' => 'a.action ASC, a.id ASC',
+            'action_desc' => 'a.action DESC, a.id ASC'
         };
 
         $statement = $this->connection->prepare(
@@ -53,8 +63,8 @@ final class AuditLogRepository {
         return $statement->fetchAll();
     }
 
-    public function countFilteredItems(string $search, string $action, string $from, string $to): int {
-        [$query, $parameters] = $this->filteredItems($search, $action, $from, $to);
+    public function countFilteredEntries(string $search, string $action, string $from, string $to): int {
+        [$query, $parameters] = $this->buildEntryFilter($search, $action, $from, $to);
 
         $statement = $this->connection->prepare("SELECT COUNT(*) $query");
         $statement->execute($parameters);
@@ -62,7 +72,7 @@ final class AuditLogRepository {
         return (int) $statement->fetchColumn();
     }
 
-    private function filteredItems(string $search, string $action, string $from, string $to): array {
+    private function buildEntryFilter(string $search, string $action, string $from, string $to): array {
         $pattern = '%' . $search . '%';
         $conditions = ['(a.action LIKE ? OR a.description LIKE ? OR u.username LIKE ?)'];
         $parameters = [$pattern, $pattern, $pattern];
@@ -89,7 +99,7 @@ final class AuditLogRepository {
         return [$query, $parameters];
     }
 
-    public function getItemById(int $id): array|false {
+    public function getEntryById(int $id): array|false {
         $query = 'SELECT a.*, u.username AS actor_username
             FROM audit_logs AS a
             LEFT JOIN users AS u ON u.id = a.actor_id

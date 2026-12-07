@@ -3,7 +3,7 @@ export async function api(endpoint, options) {
     const { result } = await response.clone().json();
 
     if (!response.ok || !result.success) {
-        showResult(result, 'OK');
+        showMessage(result, 'OK');
     }
 
     if (response.status === 401) {
@@ -13,7 +13,7 @@ export async function api(endpoint, options) {
     return response;
 }
 
-export function showResult({ title, message }, label = null, timeoutMs = null) {
+export function showMessage({ title, message }, label = null, timeoutMs = null) {
     const dialog = document.createElement('dialog');
 
     dialog.innerHTML = `
@@ -21,7 +21,7 @@ export function showResult({ title, message }, label = null, timeoutMs = null) {
         <p></p>
         <p role="timer" hidden></p>
         <form method="dialog">
-            <button autofocus>OK</button>
+            <button type="submit" value="ok" autofocus>OK</button>
         </form>
     `;
 
@@ -36,8 +36,9 @@ export function showResult({ title, message }, label = null, timeoutMs = null) {
 
         dialog.addEventListener('close', () => {
             clearInterval(countdownId);
+            const shouldContinue = dialog.returnValue === 'ok' || dialog.returnValue === 'timeout';
             dialog.remove();
-            resolve();
+            resolve(shouldContinue);
         }, { once: true });
 
         document.body.append(dialog);
@@ -50,7 +51,7 @@ export function showResult({ title, message }, label = null, timeoutMs = null) {
                 const remaningMs = deadline - performance.now();
 
                 if (remaningMs <= 0) {
-                    dialog.close();
+                    dialog.close('timeout');
                     return;
                 }
 
@@ -93,66 +94,28 @@ export function showChoice(title, message, okLabel, cancelLabel) {
     });
 }
 
-
-let loadingIndicator;
-let activeLoads = 0;
-
-export function showLoading() {
-    if (!loadingIndicator) {
-        document.head.insertAdjacentHTML('beforeend', `
-            <style>
-                @media (prefers-reduced-motion: no-preference) {
-                    #loading-indicator svg {
-                        animation: loading-spin 0.9s linear infinite;
-                    }
-                }
-
-                @keyframes loading-spin {
-                    to { transform: rotate(360deg); }
-                }
-            </style>
-        `);
-
-        document.body.insertAdjacentHTML('beforeend', `
-            <div id="loading-indicator" role="status" hidden
-                style="position: fixed; top: 1rem; right: 1rem;
-                       z-index: 1000; pointer-events: none;">
-                <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
-                    <i data-lucide="loader-circle" aria-hidden="true"></i>
-                    Loading...
-                </span>
-            </div>
-        `);
-
-        loadingIndicator = document.getElementById('loading-indicator');
-
-        window.lucide?.createIcons({
-            root: loadingIndicator,
-            attrs: { width: '20', height: '20' }
-        });
-    }
-
-    activeLoads += 1;
-    loadingIndicator.hidden = false;
-}
-
-export function showPageDialog(currentPage, maxPage) {
+export function showPageNumber(minPage, maxPage, currentPage) {
     const dialog = document.createElement('dialog');
 
     dialog.innerHTML = `
-        <h4>Go to page</h4>
-
         <form method="dialog">
-            <input type="number min="1" step="1" required autofocus>
-
-            <button type="submit" value="cancel" formnovalidate>Cancel</button>
-            <button type="submit" value="go">Go</button>
+            <div style="display: flex; align-items: center; justify-content: space-between;" ">
+                <h4>Go to page</h4>
+                <button type="submit" value="close" formnovalidate>[Close]</button>
+            </div>
+            <span></span>
+            <div>
+                <input type="number" name="page" step="1" autofocus required style="min-width: 5rem;">
+                <button type="submit" value="go">Go</button>
+            </div>
         </form>
     `;
 
     const input = dialog.querySelector('input');
+    input.min = String(minPage);
     input.max = String(maxPage);
-    input.value = String(currentPage);
+    input.placeholder = `Currently at Page ${currentPage}`;
+    dialog.querySelector('span').textContent = `Page number (${minPage}-${maxPage})`;
 
     return new Promise((resolve) => {
         dialog.addEventListener('close', () => {
@@ -164,13 +127,6 @@ export function showPageDialog(currentPage, maxPage) {
         document.body.append(dialog);
         dialog.showModal();
     });
-}
-
-export function hideLoading() {
-    if (activeLoads === 0) return;
-
-    activeLoads -= 1;
-    loadingIndicator.hidden = activeLoads === 0;
 }
 
 export function formatDateTime(value) {
