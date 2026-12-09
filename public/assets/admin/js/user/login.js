@@ -38,13 +38,15 @@ const trackedFields = ['username', 'password'];
 async function login() {
     loginButton.disabled = true;
     loginButton.textContent = 'Logging in...';
+
     togglePasswordVisibility(false);
+
     let retry = false;
 
     try {
         const fields = new FormData(form);
-        const requestBody = new FormData();
 
+        const requestBody = new FormData();
         requestBody.set('body', JSON.stringify({
             username: fields.get('username'),
             password: fields.get('password')
@@ -55,6 +57,7 @@ async function login() {
             headers: { 'Csrf-Token': fields.get('csrf_token') },
             body: requestBody
         });
+
         const { result, redo_password, redirect } = await response.json();
 
         if (!response.ok || !result.success) {

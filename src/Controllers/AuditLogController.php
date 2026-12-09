@@ -6,6 +6,7 @@ namespace Controllers;
 use Core\App;
 use Repositories\AuditLogRepository;
 use Services\AuditLogService;
+use Throwable;
 
 final class AuditLogController {
     public function filterOptions(App $app): array {
@@ -46,23 +47,23 @@ final class AuditLogController {
             ));
         }
 
-        $from = $_GET['from'] ?? '';
+        $startDate = $_GET['start_date'] ?? '';
 
-        if ($from !== '' && !$app->helper->isValidDate($from)) {
+        if ($startDate !== '' && !$app->helper->isValidDate($startDate)) {
             return $app->json($app->helper->responsePayload(
                 status: 422,
-                message: 'From date is not a valid date.',
-                title: 'Invalid From Date'
+                message: 'Start date is not a valid date.',
+                title: 'Invalid Start Date'
             ));
         }
 
-        $to = $_GET['to'] ?? '';
+        $endDate = $_GET['end_date'] ?? '';
 
-        if ($to !== '' && !$app->helper->isValidDate($to)) {
+        if ($endDate !== '' && !$app->helper->isValidDate($endDate)) {
             return $app->json($app->helper->responsePayload(
                 status: 422,
-                message: 'To date is not a valid date.',
-                title: 'Invalid To Date'
+                message: 'End date is not a valid date.',
+                title: 'Invalid End Date'
             ));
         }
 
@@ -77,32 +78,55 @@ final class AuditLogController {
             ));
         }
 
-        $service = new AuditLogService(new AuditLogRepository($app->connection()), $app->helper);
+        $connection = $app->connection();
+        $service = new AuditLogService(new AuditLogRepository($connection), $app->helper);
 
-        return $app->json($service->entries(
-            search: $search,
-            action: $action,
-            sort: $sort,
-            from: $from,
-            to: $to,
-            page: $page
-        ));
+        $connection->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+        $connection->beginTransaction();
+
+        try {
+
+            $responsePayload = $service->entries(
+                search: $search,
+                action: $action,
+                sort: $sort,
+                startDate:  $startDate,
+                endDate: $endDate,
+                page: $page
+            );
+
+            $connection->commit();
+        } catch (Throwable $error) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+
+            throw $error;
+        }
+
+        return $app->json($responsePayload);
     }
 
-    public function preview(App $app): array {
+    public function count(App $app): array {
+        $service = new AuditLogService(new AuditLogRepository($app->connection()), $app->helper);
+
+        return $app->json($service->count());
+    }
+
+    public function entry(App $app): array {
         $idInput = $_GET['id'] ?? '';
         $id = is_string($idInput) ? $app->helper->filterInt($idInput, 1) : false;
 
         if ($id === false) {
-            return $app->json($app->helper->payload(
+            return $app->json($app->helper->responsePayload(
                 status: 422,
-                message: 'Audit Log ID must be a whole number of 1 or higher.',
+                message: 'Audit log ID must be a whole number of 1 or higher.',
                 title: 'Invalid Audit Log ID'
             ));
         }
 
-        $service = new AuditLogService(new AuditLogRepository($app->db()), $app->helper);
+        $service = new AuditLogService(new AuditLogRepository($app->connection()), $app->helper);
 
-        return $app->json($service->preview($id));
+        return $app->json($service->entry($id));
     }
 }

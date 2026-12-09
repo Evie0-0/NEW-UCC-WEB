@@ -35,8 +35,9 @@ final class AuditLogRepository {
         return $statement->fetch();
     }
 
-    public function filterEntries(string $search, string $action, string $sort, string $from, string $to, int $page): array {
-        [$query, $parameters] = $this->buildEntryFilter($search, $action, $from, $to);
+    public function filterEntries(string $search, string $action, string $sort, string $startDate, string $endDate,
+        int $page): array {
+        [$query, $parameters] = $this->buildEntryFilter($search, $action, $startDate, $endDate);
 
         $orderBy = match ($sort) {
             'added_asc' => 'a.created_at ASC, a.id ASC',
@@ -63,8 +64,8 @@ final class AuditLogRepository {
         return $statement->fetchAll();
     }
 
-    public function countFilteredEntries(string $search, string $action, string $from, string $to): int {
-        [$query, $parameters] = $this->buildEntryFilter($search, $action, $from, $to);
+    public function countFilteredEntries(string $search, string $action, string $startDate, string $endDate): int {
+        [$query, $parameters] = $this->buildEntryFilter($search, $action, $startDate, $endDate);
 
         $statement = $this->connection->prepare("SELECT COUNT(*) $query");
         $statement->execute($parameters);
@@ -72,7 +73,7 @@ final class AuditLogRepository {
         return (int) $statement->fetchColumn();
     }
 
-    private function buildEntryFilter(string $search, string $action, string $from, string $to): array {
+    private function buildEntryFilter(string $search, string $action, string $startDate, string $endDate): array {
         $pattern = '%' . $search . '%';
         $conditions = ['(a.action LIKE ? OR a.description LIKE ? OR u.username LIKE ?)'];
         $parameters = [$pattern, $pattern, $pattern];
@@ -82,14 +83,14 @@ final class AuditLogRepository {
             $parameters[] = $action;
         }
 
-        if ($from !== '') {
+        if ($startDate !== '') {
             $conditions[] = 'a.created_at >= ?';
-            $parameters[] = $from . ' 00:00:00';
+            $parameters[] = $startDate . ' 00:00:00';
         }
 
-        if ($to !== '') {
+        if ($endDate !== '') {
             $conditions[] = 'a.created_at < DATE_ADD(?, INTERVAL 1 DAY)';
-            $parameters[] = $to . ' 00:00:00';
+            $parameters[] = $endDate . ' 00:00:00';
         }
 
         $query = 'FROM audit_logs AS a
@@ -97,6 +98,14 @@ final class AuditLogRepository {
             WHERE ' . implode(' AND ', $conditions);
 
         return [$query, $parameters];
+    }
+
+    public function countEntries(): int {
+        $query = 'SELECT COUNT(*)
+            FROM audit_logs';
+        $statement = $this->connection->query($query);
+
+        return (int) $statement->fetchColumn();
     }
 
     public function getEntryById(int $id): array|false {

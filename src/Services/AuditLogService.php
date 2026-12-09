@@ -16,7 +16,7 @@ final class AuditLogService {
     ) {}
 
     public function record(string $action, string $description, string $entityType, int $entityId, int $actorId): void {
-        $action = mb_strtolower(trim($action), 'UTF-8');
+        $action = trim($action);
 
         if ($action === '') {
             throw new InvalidArgumentException('Action cannot be empty.');
@@ -60,12 +60,12 @@ final class AuditLogService {
             title: 'Audit Actions',
             data: [
                 'actions' => $this->repository->getDistinctActions(),
-                'defaults' => ['from' => $dates['min_date'] ?? '', 'to' => $dates['max_date'] ?? '']
+                'defaults' => ['start_date' => $dates['min_date'] ?? '', 'end_date' => $dates['max_date'] ?? '']
             ]
         );
     }
 
-    public function entries(string $search, string $action, string $sort, string $from, string $to, int $page): array {
+    public function entries(string $search, string $action, string $sort, string $startDate, string $endDate, int $page): array {
         if ($action !== 'all' && !in_array($action, $this->repository->getDistinctActions())) {
             return $this->helper->responsePayload(
                 status: 422,
@@ -82,10 +82,10 @@ final class AuditLogService {
             );
         }
 
-        if ($from !== '' && $to !== '' && $from > $to) {
+        if ($startDate !== '' && $endDate !== '' && $startDate > $endDate) {
             return $this->helper->responsePayload(
                 status: 422,
-                message: 'From date must be on or before to date.',
+                message: 'Start date must be on or before end date.',
                 title: 'Invalid Date'
             );
         }
@@ -98,7 +98,7 @@ final class AuditLogService {
             );
         }
 
-        $total = $this->repository->countFilteredEntries($search, $action, $from, $to);
+        $total = $this->repository->countFilteredEntries($search, $action, $startDate, $endDate);
         $maxPage = max(1, (int) ceil($total / AuditLogRepository::PAGE_SIZE));
         $currentPage = min($page, $maxPage);
 
@@ -106,41 +106,51 @@ final class AuditLogService {
             search: $search,
             action: $action,
             sort: $sort,
-            from: $from,
-            to: $to,
+            startDate: $startDate,
+            endDate: $endDate,
             page: $currentPage
         );
 
         return $this->helper->responsePayload(
             status: 200,
-            message: 'Audit logs fetched.',
-            title: 'Audit Logs',
+            message: 'Audit log entries fetched.',
+            title: 'Audit Log Entries',
             data: $storedAuditLogs,
             additional: [
                 'current_page' => $currentPage,
                 'total_items' => $total,
+                'total_entries' => $this->repository->countEntries(),
                 'min_page' => 1,
                 'max_page' => $maxPage
             ]
         );
     }
 
-    public function preview(int $id): array {
-        $storedAuditLog = $this->repository->getItemById($id);
+    public function count(): array {
+        return $this->helper->responsePayload(
+            status: 200,
+            message: 'Audit logs count fetched.',
+            title: 'Audit Logs Count',
+            data: ['total_entries' => $this->repository->countEntries()]
+        );
+    }
 
-        if ($storedAuditLog === false) {
-            return $this->helper->payload(
+    public function entry(int $id): array {
+        $entry = $this->repository->getEntryById($id);
+
+        if ($entry === false) {
+            return $this->helper->responsePayload(
                 status: 404,
                 message: 'Audit log entry could not be found.',
-                title: 'Audit Log Not Found'
+                title: 'Audit Log Entry Not Found'
             );
         }
 
-        return $this->helper->payload(
+        return $this->helper->responsePayload(
             status: 200,
-            message: 'Audit log details loaded.',
-            title: 'Audit Log Details',
-            data: $storedAuditLog
+            message: 'Audit log entry fetched.',
+            title: 'Audit Log Entry',
+            data: $entry
         );
     }
 }

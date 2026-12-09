@@ -10,6 +10,7 @@ declare(strict_types=1);
     <?= $this->render('admin/partials/sidebar', $data) ?>
 
     <main>
+        <input type="hidden" id="user-id" value="<?= $this->helper->escape((string) $data['user']['id']) ?>">
         <form id="form" method="get">
             <div>
                 <input type="search" id="query" name="q" placeholder="Search">
@@ -26,7 +27,7 @@ declare(strict_types=1);
                 </div>
 
                 <div style="display: inline-block; margin-inline: 1.5rem;">
-                    <label for="sort">[Sort]</label>
+                    <label for="sort">Sort</label>
                     <select id="sort" name="sort">
                         <option value="added_desc" selected>Added (newest first)</option>
                         <option value="added_asc">Added (oldest first)</option>
@@ -36,9 +37,9 @@ declare(strict_types=1);
                 </div>
 
                 <div style="display: inline-block;">
-                    <input type="date" id="from" name="from">
+                    <input type="date" id="start_date" name="start_date">
                     <span>-</span>
-                    <input type="date" id="to" name="to">
+                    <input type="date" id="end_date" name="end_date">
                 </div>
             </div>
         </form>
@@ -46,8 +47,8 @@ declare(strict_types=1);
         <table>
             <caption>
                 <span style="display: flex; justify-content: space-between; align-items: center;">
-                    <span>Audit Logs</span>
-                    <span id="entries-count">0 Entries</span>
+                    <span>Result</span>
+                    <span id="entries-count">- entries</span>
                 </span>
             </caption>
             <thead>
@@ -59,6 +60,11 @@ declare(strict_types=1);
                     <th scope="col">Actions</th>
                 </tr>
             </thead>
+            <tbody id="new-entries-notice" hidden>
+                <tr>
+                    <td colspan="5"><a id="new-entries-link" href="/admin/audit/"></a></td>
+                </tr>
+            </tbody>
             <tbody id="table-body">
                 <tr>
                     <td id="table-message" colspan="5">Loading audit logs...</td>
@@ -69,9 +75,9 @@ declare(strict_types=1);
                     <td colspan="5">
                         <nav id="pagination">
                             <div>
-                                <button type="button" id="previous-page-btn" disabled>[Previous]</button>
+                                <button type="button" id="previous-btn" disabled>[Previous]</button>
                                 <button type="button" id="page-info" disabled>Page 0 of 0</button>
-                                <button type="button" id="next-page-btn" disabled>[Next]</button>
+                                <button type="button" id="next-btn" disabled>[Next]</button>
                             </div>
                             <div id="page-numbers" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;"></div>
                         </nav>
@@ -82,7 +88,7 @@ declare(strict_types=1);
 
         <template id="entry-actions-template">
             <div>
-                <button type="button" data-view-details>[View Details]</button>
+                <button type="button" data-details>[Details]</button>
             </div>
         </template>
 

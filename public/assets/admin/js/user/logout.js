@@ -8,8 +8,10 @@ const logoutButton = document.getElementById('logout-btn');
 async function logout() {
     const cancelHref = cancelLink.getAttribute('href');
     cancelLink.removeAttribute('href');
+
     logoutButton.disabled = false;
     logoutButton.textContent = 'Logging out...';
+
     let retry = false;
 
     try {
@@ -19,6 +21,7 @@ async function logout() {
             method: 'POST',
             headers: { 'Csrf-Token': fields.get('csrf_token') }
         });
+
         const { result, redirect } = await response.json();
 
         if (!response.ok || !result.success) {
