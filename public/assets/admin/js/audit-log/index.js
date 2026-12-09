@@ -1,4 +1,4 @@
-import { api, showChoice, showMessage, showPageNumber } from "../../../helper.js";
+import { api, showChoice, showPageNumber } from "../../../helper.js";
 
 const form = document.getElementById('form');
 
@@ -152,6 +152,8 @@ async function details(id, button) {
 
     button.disabled = true;
 
+    let retry = false;
+
     try {
         const params = new URLSearchParams({ id });
         const response = await api(`/api/audit/entry?${params}`, { signal: request.signal });
@@ -168,7 +170,7 @@ async function details(id, button) {
             ['Actor ID', data.actor_id],
             ['Entity Type', data.entity_type],
             ['Entity ID', data.entity_id],
-            ['Date and TIme', data.created_at]
+            ['Date and Time', data.created_at]
         ];
 
         const details = document.getElementById('details');
@@ -184,20 +186,29 @@ async function details(id, button) {
             details.append(term, description);
         }
     } catch {
-        if (!request.signal.aborted) {
-            showMessage({
-                title: 'Audit Log Details',
-                message: 'Unable to load details. Please try again.'
-            });
-        }
+        if (request.signal.aborted) return;
 
-        return;
+        retry = await showChoice(
+            'Something Went Wrong',
+            'Unable to load details. Would you like to try again?',
+            'Retry',
+            'Cancel'
+        );
+
+        if (!retry) return;
     } finally {
         button.disabled = false;
 
         if (detailsRequest === request) {
             detailsRequest = undefined;
         }
+    }
+
+    if (request.signal.aborted) return;
+
+    if (retry) {
+        await details(id, button);
+        return;
     }
 
     document.getElementById('view-details-dialog').showModal();
@@ -277,6 +288,8 @@ async function loadEntries(page = 1) {
     const entriesCount = document.getElementById('entries-count');
     entriesCount.textContent = '- entries';
 
+    let retry = false;
+
     try {
         const response = await api(`/api/audit/entries?${params}`, { signal: request.signal });
 
@@ -306,13 +319,29 @@ async function loadEntries(page = 1) {
         url.search = params.toString();
         history.replaceState(history.state, '', url);
     } catch {
-        if (!request.signal.aborted) {
-            tableMessage('Unable to load audit logs. Please try again.');
-        }
+        if (request.signal.aborted) return;
+
+        tableMessage('Unable to load audit logs. Please try again.');
+
+        retry = await showChoice(
+            'Something Went Wrong',
+            'Unable to load audit logs. Would you like to try again?',
+            'Retry',
+            'Cancel'
+        );
+
+        if (!retry) return;
     } finally {
         if (entriesRequest === request) {
             entriesRequest = undefined;
         }
+    }
+
+    if (request.signal.aborted) return;
+
+    if (retry) {
+        await loadEntries(page);
+        return;
     }
 }
 

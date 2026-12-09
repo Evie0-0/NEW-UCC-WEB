@@ -69,6 +69,7 @@ async function login() {
         }
 
         loginChannel.postMessage({ type: 'login-success', result, redirect });
+
         await finishLogin(result, redirect);
     } catch {
         retry = await showChoice(

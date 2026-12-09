@@ -9,7 +9,7 @@ async function logout() {
     const cancelHref = cancelLink.getAttribute('href');
     cancelLink.removeAttribute('href');
 
-    logoutButton.disabled = false;
+    logoutButton.disabled = true;
     logoutButton.textContent = 'Logging out...';
 
     let retry = false;
@@ -29,6 +29,7 @@ async function logout() {
         }
 
         logoutChannel.postMessage({ type: 'logout-success' });
+
         window.location.replace(redirect);
     } catch {
         retry = await showChoice(
@@ -39,12 +40,13 @@ async function logout() {
         );
     } finally {
         cancelLink.setAttribute('href', cancelHref);
+
         logoutButton.disabled = false;
         logoutButton.textContent = 'Logout';
     }
 
     if (retry) {
-        logout();
+        await logout();
     }
 }
 
