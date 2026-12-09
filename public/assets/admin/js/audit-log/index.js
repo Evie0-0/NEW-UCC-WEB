@@ -14,7 +14,7 @@ async function loadFilterOptions() {
         const actionSelect = document.getElementById('action');
 
         for (const action of data.actions) {
-            actionSelect.add(new Option(action, action.toLowerCase()));
+            actionSelect.add(new Option(action, action));
         }
 
         const { start_date, end_date} = data.defaults;
@@ -142,87 +142,6 @@ function renderEntries(entries) {
     }
 }
 
-let detailsRequest;
-
-async function details(id, button) {
-    detailsRequest?.abort();
-
-    const request = new AbortController();
-    detailsRequest = request;
-
-    button.disabled = true;
-
-    let retry = false;
-
-    try {
-        const params = new URLSearchParams({ id });
-        const response = await api(`/api/audit/entry?${params}`, { signal: request.signal });
-
-        const { result, data } = await response.json();
-
-        if (request.signal.aborted || !response.ok || !result.success) return;
-
-        const fields = [
-            ['ID', data.id],
-            ['Action', data.action],
-            ['Description', data.description],
-            ['Actor', data.actor_username],
-            ['Actor ID', data.actor_id],
-            ['Entity Type', data.entity_type],
-            ['Entity ID', data.entity_id],
-            ['Date and Time', data.created_at]
-        ];
-
-        const details = document.getElementById('details');
-        details.replaceChildren();
-
-        for (const [name, value] of fields) {
-            const term = document.createElement('dt');
-            term.textContent = name;
-
-            const description = document.createElement('dd');
-            description.textContent = value ?? '-';
-
-            details.append(term, description);
-        }
-    } catch {
-        if (request.signal.aborted) return;
-
-        retry = await showChoice(
-            'Something Went Wrong',
-            'Unable to load details. Would you like to try again?',
-            'Retry',
-            'Cancel'
-        );
-
-        if (!retry) return;
-    } finally {
-        button.disabled = false;
-
-        if (detailsRequest === request) {
-            detailsRequest = undefined;
-        }
-    }
-
-    if (request.signal.aborted) return;
-
-    if (retry) {
-        await details(id, button);
-        return;
-    }
-
-    document.getElementById('view-details-dialog').showModal();
-}
-
-document.getElementById('table-body').addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-details]');
-    const row = button?.closest('tr[data-id]');
-
-    if (row) {
-        details(row.dataset.id, button);
-    }
-});
-
 function renderPagination({ min_page, max_page, current_page }) {
     const previousButton = document.getElementById('previous-btn');
     previousButton.disabled = current_page <= min_page;
@@ -345,6 +264,87 @@ async function loadEntries(page = 1) {
     }
 }
 
+let detailsRequest;
+
+async function details(id, button) {
+    detailsRequest?.abort();
+
+    const request = new AbortController();
+    detailsRequest = request;
+
+    button.disabled = true;
+
+    let retry = false;
+
+    try {
+        const params = new URLSearchParams({ id });
+        const response = await api(`/api/audit/entry?${params}`, { signal: request.signal });
+
+        const { result, data } = await response.json();
+
+        if (request.signal.aborted || !response.ok || !result.success) return;
+
+        const fields = [
+            ['ID', data.id],
+            ['Action', data.action],
+            ['Description', data.description],
+            ['Actor', data.actor_username],
+            ['Actor ID', data.actor_id],
+            ['Entity Type', data.entity_type],
+            ['Entity ID', data.entity_id],
+            ['Timestamp', data.created_at]
+        ];
+
+        const details = document.getElementById('details');
+        details.replaceChildren();
+
+        for (const [name, value] of fields) {
+            const term = document.createElement('dt');
+            term.textContent = name;
+
+            const description = document.createElement('dd');
+            description.textContent = value ?? '-';
+
+            details.append(term, description);
+        }
+    } catch {
+        if (request.signal.aborted) return;
+
+        retry = await showChoice(
+            'Something Went Wrong',
+            'Unable to load details. Would you like to try again?',
+            'Retry',
+            'Cancel'
+        );
+
+        if (!retry) return;
+    } finally {
+        button.disabled = false;
+
+        if (detailsRequest === request) {
+            detailsRequest = undefined;
+        }
+    }
+
+    if (request.signal.aborted) return;
+
+    if (retry) {
+        await details(id, button);
+        return;
+    }
+
+    document.getElementById('view-details-dialog').showModal();
+}
+
+document.getElementById('table-body').addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-details]');
+    const row = button?.closest('tr[data-id]');
+
+    if (row) {
+        details(row.dataset.id, button);
+    }
+});
+
 const paginationNav = document.getElementById('pagination');
 
 paginationNav.addEventListener('click', async (event) => {
@@ -374,10 +374,7 @@ paginationNav.addEventListener('click', async (event) => {
     await loadEntries(page);
 });
 
-form.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    appliedFilters = new URLSearchParams(new FormData(form));
+function applyFilters() {
     pagination = undefined;
 
     document.getElementById('page-info').textContent = 'Go to page';
@@ -388,6 +385,23 @@ form.addEventListener('submit', (event) => {
     }
 
     loadEntries(1);
+}
+
+form.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    appliedFilters.set('q', form.elements.namedItem('q').value);
+    applyFilters();
+});
+
+const filterNames = ['action', 'sort', 'start_date', 'end_date'];
+
+form.addEventListener('change', (event) => {
+    const field = event.target;
+    if (!filterNames.includes(field.name) || !field.reportValidity()) return;
+
+    appliedFilters.set(field.name, field.value);
+    applyFilters();
 });
 
 const urlParams = new URLSearchParams(window.location.search);

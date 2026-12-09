@@ -56,7 +56,7 @@ declare(strict_types=1);
                     <th scope="col">Action</th>
                     <th scope="col">Description</th>
                     <th scope="col">Actor</th>
-                    <th scope="col">Date and Time</th>
+                    <th scope="col">Timestamp</th>
                     <th scope="col">Actions</th>
                 </tr>
             </thead>
