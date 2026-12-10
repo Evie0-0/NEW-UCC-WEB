@@ -22,25 +22,19 @@ final class App {
         return $this->connection ??= (new Database($this->config['database'][$profile]))->connection();
     }
 
-    public function settings(string $section): array {
+    public function settings(): array {
         if ($this->settings === null) {
-            $query = 'SELECT name, value, section FROM settings';
+            $query = 'SELECT name, value FROM settings';
             $statement = $this->connection()->query($query);
 
-            $settingsByGroup = [];
-
-            foreach ($statement->fetchAll() as $row) {
-                $settingsByGroup[$row['section']][$row['name']] = $row['value'];
-            }
-
-            $this->settings = $settingsByGroup;
+            $this->settings = $statement->fetchAll(PDO::FETCH_KEY_PAIR);
         }
 
-        return $this->settings[$section] ?? [];
+        return $this->settings;
     }
 
     public function maintenanceMessage(): ?string {
-        $settings = $this->settings('maintenance');
+        $settings = $this->settings();
 
         if (!filter_var($settings['maintenance_enabled'] ?? '0', FILTER_VALIDATE_BOOLEAN)) {
             return null;
@@ -51,8 +45,15 @@ final class App {
 
     public function page(string $view, array $responsePayload): array {
         if ($view !== 'status') {
+            $siteSettings = array_intersect_key($this->settings(), array_flip([
+                'site_name',
+                'site_logo',
+                'public_title_suffix',
+                'admin_title_suffix'
+            ]));
+
             $responsePayload['site'] = [
-                ...$this->settings('site'),
+                ...$siteSettings,
                 ...($responsePayload['site'] ?? [])
             ];
         }

@@ -50,7 +50,7 @@ final class UserService {
             $this->repository->updateLastLoggedIn(id: $userId);
 
             $auditLogService->record(
-                action: 'login',
+                action: 'Login',
                 description: 'User logged in.',
                 entityType: 'user',
                 entityId: $userId,
@@ -113,7 +113,7 @@ final class UserService {
 
         try {
             $auditLogService->record(
-                action: 'logout',
+                action: 'Logout',
                 description: 'User logged out.',
                 entityType: 'user',
                 entityId: $userId,

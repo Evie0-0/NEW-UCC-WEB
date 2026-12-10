@@ -64,8 +64,7 @@ function showNewEntries(count) {
     link.textContent = `${count} new ${label} added. View latest.`;
 }
 
-const userId = document.getElementById('user-id').value;
-const totalEntriesKey = `${userId}:audit:total-entries`;
+const totalEntriesKey = 'audit:total-entries';
 
 let displayedTotalEntries = null;
 let latestTotalEntries = 0;

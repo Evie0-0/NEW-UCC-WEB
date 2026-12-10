@@ -10,12 +10,11 @@ declare(strict_types=1);
     <?= $this->render('admin/partials/sidebar', $data) ?>
 
     <main>
-        <input type="hidden" id="user-id" value="<?= $this->helper->escape((string) $data['user']['id']) ?>">
         <form id="form" method="get">
             <div>
                 <input type="search" id="query" name="q" placeholder="Search">
 
-                <button type="submit" id="search-btn">[Search]</button>
+                <button type="submit" title="Search" id="search-btn">[Search]</button>
             </div>
 
             <div>
@@ -88,7 +87,7 @@ declare(strict_types=1);
 
         <template id="entry-actions-template">
             <div>
-                <button type="button" data-details>[Details]</button>
+                <button type="button" title="Details" data-details>[Details]</button>
             </div>
         </template>
 

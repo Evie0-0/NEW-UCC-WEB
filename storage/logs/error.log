@@ -146,3 +146,4 @@ Stack trace:
 [05-Dec-2026 06:37:36 Asia/Manila] PHP Warning:  Undefined array key "csrf_token" in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13
 [05-Dec-2026 06:37:36 Asia/Manila] [TypeError] Helpers\Helper::escape(): Argument #1 ($text) must be of type string, null given, called in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 13 | Helper.php:34
 [05-Dec-2026 06:44:23 Asia/Manila] PHP Warning:  Undefined variable $csrfToken in /home/mky/Documents/cur_projects/ucc_cms/resources/views/admin/settings.php on line 153
+[10-Dec-2026 04:40:10 Asia/Manila] [PDOException] SQLSTATE[42S22]: Column not found: 1054 Unknown column 'section' in 'SELECT' | App.php:28
